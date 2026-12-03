@@ -1,1484 +1,467 @@
 <!DOCTYPE html>
-<html lang="en">
-
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#000000">
-  <link rel="manifest" href="manifest.webmanifest">
-  <link rel="apple-touch-icon" href="icon-192.png">
-  <meta name="apple-mobile-web-app-title" content="JTrilight">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="format-detection" content="telephone=no">
-  <title>JTrilight – Daily Verse, Words & Journal</title>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --panel: rgba(6, 6, 10, .64);
-      --line: rgba(255, 255, 255, .16);
-      --txt: #fff;
-      --mute: #c4c5d3;
-      --pink: #ff5fa2;
-      --pink2: #ff9cc7;
-      --sans: "Poppins", system-ui, -apple-system, "Segoe UI", sans-serif;
-      color-scheme: dark;
-      box-sizing: border-box;
-      padding-top: env(safe-area-inset-top, 0px);
-      padding-bottom: env(safe-area-inset-bottom, 0px)
-    }
-
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent
-    }
-
-    button {
-      touch-action: manipulation
-    }
-
-    html {
-      scroll-padding-top: env(safe-area-inset-top, 0px);
-      -webkit-text-size-adjust: 100%
-    }
-
-    body {
-      margin: 0;
-      min-height: 100vh;
-      min-height: 100dvh;
-      background: #000;
-      color: var(--txt);
-      font: 400 .97rem/1.6 var(--sans);
-      -webkit-font-smoothing: antialiased
-    }
-
-    #fx {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 0
-    }
-
-    .wrap {
-      position: relative;
-      z-index: 1;
-      max-width: 520px;
-      margin: 0 auto;
-      padding: 14px max(18px, env(safe-area-inset-right)) 130px max(18px, env(safe-area-inset-left))
-    }
-
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center
-    }
-
-    .logo {
-      font: 700 1.1rem var(--sans);
-      color: #fff;
-      text-shadow: 0 1px 12px rgba(0, 0, 0, .4)
-    }
-
-    .logo::before {
-      content: "✦ ";
-      color: var(--pink)
-    }
-
-    .date {
-      font-size: .8rem;
-      color: #fff;
-      opacity: .9;
-      text-shadow: 0 1px 10px rgba(0, 0, 0, .5)
-    }
-
-    .skyb {
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      border: 1px solid var(--line);
-      background: var(--panel);
-      color: #fff;
-      font-size: 1.1rem;
-      cursor: pointer;
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px)
-    }
-
-    #view {
-      animation: fade .5s
-    }
-
-    @keyframes fade {
-      from {
-        opacity: 0;
-        transform: translateY(10px)
-      }
-
-      to {
-        opacity: 1;
-        transform: none
-      }
-    }
-
-    @keyframes rise {
-      from {
-        opacity: 0;
-        filter: blur(6px);
-        transform: translateY(12px)
-      }
-
-      to {
-        opacity: 1;
-        filter: none;
-        transform: none
-      }
-    }
-
-    @keyframes shine {
-      to {
-        background-position: -250% 0
-      }
-    }
-
-    .h1 {
-      font: 700 clamp(2.1rem, 10.5vw, 2.9rem)/1.12 var(--sans);
-      letter-spacing: -.03em;
-      text-align: center;
-      margin: 30px 0 10px;
-      text-shadow: 0 2px 22px rgba(0, 0, 0, .35)
-    }
-
-    .h1.sm {
-      font-size: clamp(1.8rem, 8.6vw, 2.4rem);
-      margin-top: 24px
-    }
-
-    .grad {
-      background: linear-gradient(100deg, #fff 0%, #ffc4de 28%, #fff 50%, #ffb0d2 72%, #fff 100%);
-      background-size: 250% 100%;
-      animation: shine 6s linear infinite;
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-      text-shadow: none;
-      filter: drop-shadow(0 2px 14px rgba(0, 0, 0, .4))
-    }
-
-    .sub {
-      text-align: center;
-      color: #fff;
-      opacity: .92;
-      margin: 0 0 20px;
-      text-shadow: 0 1px 12px rgba(0, 0, 0, .5)
-    }
-
-    .panel {
-      background: var(--panel);
-      border: 1px solid var(--line);
-      border-radius: 24px;
-      padding: 20px;
-      margin: 14px 0;
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), 0 14px 40px -18px rgba(0, 0, 0, .7)
-    }
-
-    .meta {
-      font: 600 .8rem var(--sans);
-      color: var(--mute)
-    }
-
-    .verse {
-      font: 600 1.3rem/1.5 var(--sans);
-      letter-spacing: -.01em;
-      margin: 10px 0 4px
-    }
-
-    .anim .w {
-      opacity: 0;
-      animation: rise .8s forwards
-    }
-
-    .w {
-      transition: color .3s, text-shadow .3s
-    }
-
-    .w.lit {
-      color: var(--pink2);
-      text-shadow: 0 0 18px rgba(255, 95, 162, .9)
-    }
-
-    .row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin: 16px 0 0
-    }
-
-    .btn {
-      min-height: 44px;
-      border: 1px solid var(--line);
-      background: rgba(8, 8, 12, .6);
-      color: #fff;
-      font: 500 .88rem var(--sans);
-      padding: 10px 18px;
-      border-radius: 999px;
-      cursor: pointer;
-      transition: .2s;
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px)
-    }
-
-    .btn.pri {
-      background: linear-gradient(180deg, #fff, #e6e6ec 55%, #cdcdd7);
-      color: #0a0a0d;
-      border: 0;
-      font-weight: 600;
-      box-shadow: 0 8px 22px -10px rgba(255, 255, 255, .7), inset 0 1px 0 #fff
-    }
-
-    :focus-visible {
-      outline: 2px solid var(--pink);
-      outline-offset: 3px
-    }
-
-    .dock {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      z-index: 9;
-      display: flex;
-      padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px));
-      background: rgba(4, 4, 8, .82);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border-top: 1px solid var(--line)
-    }
-
-    .dock button {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-      border: 0;
-      background: none;
-      color: #a9aabb;
-      font: 500 .7rem var(--sans);
-      padding: 6px 0;
-      min-height: 48px;
-      cursor: pointer;
-      max-width: 130px;
-      margin: 0 auto
-    }
-
-    .dock button.on {
-      color: var(--pink2)
-    }
-
-    .dock button.on svg {
-      filter: drop-shadow(0 0 8px var(--pink))
-    }
-
-    .top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
-      margin-bottom: 12px
-    }
-
-    .big {
-      font: 700 2.4rem/1 var(--sans);
-      background: linear-gradient(180deg, #fff, #ffc4de);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent
-    }
-
-    .big.s {
-      font-size: 1.5rem;
-      text-align: right
-    }
-
-    .hm {
-      display: grid;
-      grid-template-columns: repeat(var(--wk), 1fr);
-      gap: 3px;
-      font-size: .6rem;
-      color: var(--mute);
-      height: 14px;
-      margin-bottom: 2px
-    }
-
-    .hm span {
-      white-space: nowrap
-    }
-
-    .heat {
-      display: grid;
-      grid-template-columns: repeat(var(--wk), 1fr);
-      grid-template-rows: repeat(7, auto);
-      grid-auto-flow: column;
-      gap: 3px
-    }
-
-    .heat i {
-      display: block;
-      aspect-ratio: 1;
-      border-radius: 3px;
-      background: rgba(255, 255, 255, .1);
-      cursor: pointer
-    }
-
-    .heat i.l1 {
-      background: #5e2a45
-    }
-
-    .heat i.l2 {
-      background: #a63a72
-    }
-
-    .heat i.l3 {
-      background: #ff5fa2
-    }
-
-    .heat i.l4 {
-      background: #fff;
-      box-shadow: 0 0 8px rgba(255, 255, 255, .8)
-    }
-
-    .heat i.td {
-      outline: 1.5px solid #fff;
-      outline-offset: 1px
-    }
-
-    .heat i.f {
-      visibility: hidden
-    }
-
-    .legend {
-      display: flex;
-      gap: 4px;
-      align-items: center;
-      justify-content: flex-end;
-      font-size: .68rem;
-      color: var(--mute);
-      margin-top: 10px
-    }
-
-    .legend i {
-      width: 11px;
-      height: 11px;
-      border-radius: 3px;
-      background: rgba(255, 255, 255, .1)
-    }
-
-    .legend i.l1 {
-      background: #5e2a45
-    }
-
-    .legend i.l2 {
-      background: #a63a72
-    }
-
-    .legend i.l3 {
-      background: #ff5fa2
-    }
-
-    .legend i.l4 {
-      background: #fff
-    }
-
-    .stats {
-      display: flex;
-      justify-content: space-evenly;
-      padding: 16px 8px
-    }
-
-    .ring {
-      text-align: center;
-      font-size: .76rem;
-      color: var(--mute)
-    }
-
-    .ring svg {
-      display: block;
-      margin: 0 auto 4px
-    }
-
-    .word {
-      font: 700 clamp(2.1rem, 10vw, 2.8rem)/1.1 var(--sans);
-      letter-spacing: -.03em;
-      margin: 8px 0;
-      background: linear-gradient(180deg, #fff 30%, #ffc4de);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent
-    }
-
-    .syl {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin: 6px 0 10px
-    }
-
-    .syl span {
-      padding: 3px 12px;
-      border: 1px solid var(--line);
-      border-radius: 999px;
-      font-weight: 500;
-      font-size: .86rem;
-      color: var(--mute);
-      transition: .25s
-    }
-
-    .syl span.st {
-      color: var(--pink2);
-      border-color: rgba(255, 95, 162, .6)
-    }
-
-    .syl span.lit {
-      background: var(--pink);
-      color: #fff;
-      border-color: var(--pink);
-      transform: scale(1.12)
-    }
-
-    .bars {
-      display: flex;
-      gap: 3px;
-      align-items: end;
-      height: 24px;
-      margin: 4px 0
-    }
-
-    .bars i {
-      width: 4px;
-      height: 5px;
-      background: var(--pink2);
-      border-radius: 3px
-    }
-
-    .bars.on i {
-      animation: bar .6s ease-in-out infinite alternate
-    }
-
-    .bars.on i:nth-child(2n) {
-      animation-delay: .15s
-    }
-
-    .bars.on i:nth-child(3n) {
-      animation-delay: .3s
-    }
-
-    @keyframes bar {
-      to {
-        height: 24px
-      }
-    }
-
-    .ex {
-      color: #dcdce8;
-      font-style: italic;
-      margin: 6px 0 0
-    }
-
-    .seg {
-      display: flex;
-      gap: 3px;
-      padding: 4px;
-      background: rgba(255, 255, 255, .07);
-      border-radius: 14px;
-      margin: 12px 0
-    }
-
-    .seg button {
-      flex: 1;
-      border: 0;
-      background: none;
-      color: var(--mute);
-      font: 500 .78rem var(--sans);
-      padding: 10px 2px;
-      border-radius: 11px;
-      cursor: pointer
-    }
-
-    .seg button.on {
-      background: rgba(255, 95, 162, .3);
-      color: #fff
-    }
-
-    .blank {
-      display: inline-block;
-      height: 1.3em;
-      min-width: 1.8em;
-      vertical-align: -.12em;
-      margin: 0 3px;
-      border: 0;
-      border-bottom: 2px solid var(--pink);
-      background: rgba(255, 95, 162, .2);
-      cursor: pointer;
-      border-radius: 6px 6px 0 0
-    }
-
-    .hit {
-      color: #fff;
-      text-shadow: 0 0 12px #fff
-    }
-
-    .miss {
-      color: var(--pink2);
-      text-decoration: underline wavy
-    }
-
-    textarea,
-    input[type=text],
-    input[type=time] {
-      width: 100%;
-      font: 400 1rem var(--sans);
-      color: #fff;
-      background: rgba(6, 6, 10, .62);
-      border: 1px solid var(--line);
-      border-radius: 18px;
-      padding: 14px 16px;
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px)
-    }
-
-    ::placeholder {
-      color: #9d9eb2
-    }
-
-    .search {
-      position: relative;
-      display: block;
-      margin: 6px 0 4px
-    }
-
-    .search svg {
-      position: absolute;
-      left: 16px;
-      top: 50%;
-      transform: translateY(-50%);
-      color: var(--mute)
-    }
-
-    .search input {
-      padding-left: 46px;
-      height: 52px
-    }
-
-    #list {
-      background: var(--panel);
-      border: 1px solid var(--line);
-      border-radius: 24px;
-      padding: 4px 18px 10px;
-      margin-top: 14px;
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px)
-    }
-
-    .mo {
-      font: 600 .82rem var(--sans);
-      color: var(--pink2);
-      margin: 20px 0 2px
-    }
-
-    .ent {
-      display: flex;
-      gap: 18px;
-      width: 100%;
-      text-align: left;
-      background: none;
-      border: 0;
-      border-bottom: 1px solid var(--line);
-      padding: 14px 2px;
-      color: inherit;
-      cursor: pointer;
-      font: inherit
-    }
-
-    .ent:last-child {
-      border: 0
-    }
-
-    .dt {
-      width: 38px;
-      flex: none;
-      text-align: center
-    }
-
-    .dt small {
-      display: block;
-      font-size: .7rem;
-      font-weight: 500;
-      color: var(--mute)
-    }
-
-    .dt b {
-      font: 700 1.4rem/1.1 var(--sans)
-    }
-
-    .et {
-      min-width: 0
-    }
-
-    .et strong {
-      display: block;
-      font-weight: 600;
-      margin-bottom: 2px
-    }
-
-    .et span {
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-      color: #cfd0dd;
-      font-size: .88rem;
-      line-height: 1.5
-    }
-
-    .back {
-      background: none;
-      border: 0;
-      color: #fff;
-      font: 600 1rem var(--sans);
-      padding: 12px 0;
-      cursor: pointer;
-      text-shadow: 0 1px 10px rgba(0, 0, 0, .5)
-    }
-
-    .ttl {
-      font: 700 1.4rem var(--sans);
-      margin-bottom: 10px
-    }
-
-    .body {
-      font-size: 1.02rem;
-      line-height: 1.7;
-      min-height: 260px;
-      resize: none
-    }
-
-    .sec {
-      font: 700 1.1rem var(--sans);
-      margin: 26px 2px 6px;
-      text-shadow: 0 1px 12px rgba(0, 0, 0, .5)
-    }
-
-    .lbl {
-      color: #e3e3ee;
-      font-size: .86rem;
-      text-shadow: 0 1px 8px rgba(0, 0, 0, .45)
-    }
-
-    .chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 10px
-    }
-
-    .chip {
-      border: 1px solid var(--line);
-      background: rgba(6, 6, 10, .6);
-      color: #fff;
-      padding: 9px 14px;
-      border-radius: 999px;
-      font: 500 .8rem var(--sans);
-      cursor: pointer;
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px)
-    }
-
-    .chip.on {
-      background: var(--pink);
-      border-color: var(--pink)
-    }
-
-    .chip.done::after {
-      content: " ✓"
-    }
-
-    .banner {
-      display: flex;
-      gap: 12px;
-      align-items: center;
-      justify-content: space-between;
-      border: 1px solid rgba(255, 95, 162, .7);
-      border-radius: 20px;
-      padding: 14px 16px;
-      margin: 0 0 14px;
-      background: rgba(6, 6, 10, .7);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px)
-    }
-
-    .task {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      padding: 12px 2px;
-      border-bottom: 1px solid var(--line)
-    }
-
-    .task input {
-      appearance: none;
-      -webkit-appearance: none;
-      width: 24px;
-      height: 24px;
-      border: 2px solid #fff;
-      border-radius: 50%;
-      cursor: pointer;
-      flex: none;
-      transition: .25s
-    }
-
-    .task input:checked {
-      background: var(--pink);
-      border-color: var(--pink);
-      box-shadow: 0 0 14px var(--pink)
-    }
-
-    .task.d span {
-      text-decoration: line-through;
-      color: var(--mute)
-    }
-
-    .task .x {
-      margin-left: auto;
-      border: 0;
-      background: none;
-      color: var(--mute);
-      font-size: 1.4rem;
-      cursor: pointer;
-      padding: 4px 8px
-    }
-
-    .add {
-      display: flex;
-      gap: 8px;
-      margin-top: 14px
-    }
-
-    .orbs {
-      display: flex;
-      gap: 14px;
-      margin: 10px 0
-    }
-
-    .orbs button {
-      border: 0;
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      cursor: pointer;
-      opacity: .55;
-      background: radial-gradient(circle at 32% 28%, #fff9, var(--c) 58%);
-      transition: .25s
-    }
-
-    .orbs button.on {
-      opacity: 1;
-      box-shadow: 0 0 0 3px #000, 0 0 0 5px var(--c), 0 0 24px var(--c)
-    }
-
-    #toast {
-      position: fixed;
-      left: 50%;
-      top: calc(16px + env(safe-area-inset-top, 0px));
-      transform: translate(-50%, -30px);
-      z-index: 20;
-      background: #fff;
-      color: #0a0a0d;
-      padding: 10px 20px;
-      border-radius: 999px;
-      font-weight: 600;
-      font-size: .88rem;
-      opacity: 0;
-      pointer-events: none;
-      transition: .35s;
-      max-width: 90vw;
-      text-align: center;
-      box-shadow: 0 8px 30px rgba(0, 0, 0, .4)
-    }
-
-    #toast.show {
-      opacity: 1;
-      transform: translate(-50%, 0)
-    }
-
-    @media (hover:hover) {
-      .w:hover {
-        color: var(--pink2);
-        text-shadow: 0 0 18px rgba(255, 95, 162, .9)
-      }
-
-      .btn:hover {
-        background: rgba(255, 255, 255, .14);
-        transform: translateY(-1px)
-      }
-
-      .btn.pri:hover {
-        background: linear-gradient(180deg, #fff, #ffe0ee 60%, #ffc2dc)
-      }
-    }
-
-    .btn:active,
-    .chip:active,
-    .seg button:active {
-      transform: scale(.96)
-    }
-
-    button {
-      -webkit-touch-callout: none;
-      -webkit-user-select: none;
-      user-select: none
-    }
-
-    body {
-      overscroll-behavior-y: none
-    }
-
-    @media (hover:none),
-    (max-width:600px) {
-
-      .panel,
-      .btn,
-      .chip,
-      .banner,
-      #list,
-      textarea,
-      input[type=text],
-      input[type=time],
-      .skyb {
-        backdrop-filter: none;
-        -webkit-backdrop-filter: none
-      }
-
-      .panel,
-      .banner,
-      #list {
-        background: rgba(6, 6, 10, .8)
-      }
-
-      .btn,
-      .chip,
-      textarea,
-      input[type=text],
-      input[type=time] {
-        background: rgba(10, 10, 16, .78)
-      }
-    }
-
-    @media (max-width:380px) {
-      .panel {
-        padding: 16px;
-        border-radius: 20px
-      }
-
-      .verse {
-        font-size: 1.16rem
-      }
-
-      .btn {
-        padding: 10px 14px;
-        font-size: .84rem
-      }
-
-      .row {
-        gap: 8px
-      }
-
-      .stats {
-        padding: 12px 4px
-      }
-
-      .h1 {
-        margin-top: 22px
-      }
-    }
-
-    .mic {
-      width: 64px;
-      height: 64px;
-      border-radius: 50%;
-      border: 0;
-      background: linear-gradient(180deg, #fff, #cfcfd8);
-      color: #0a0a0d;
-      display: grid;
-      place-items: center;
-      cursor: pointer;
-      flex: none;
-      position: relative
-    }
-
-    .mic.on {
-      background: linear-gradient(180deg, #ff9cc7, #ff5fa2);
-      color: #fff
-    }
-
-    .mic.on::after {
-      content: "";
-      position: absolute;
-      inset: -6px;
-      border-radius: 50%;
-      border: 2px solid var(--pink);
-      animation: pulse 1.2s infinite
-    }
-
-    @keyframes pulse {
-      from {
-        transform: scale(.9);
-        opacity: 1
-      }
-
-      to {
-        transform: scale(1.35);
-        opacity: 0
-      }
-    }
-
-    .btn.on {
-      background: var(--pink);
-      border-color: var(--pink)
-    }
-
-    .dots {
-      display: flex;
-      gap: 6px;
-      margin-bottom: 6px
-    }
-
-    .dots i {
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-      border: 2px solid #fff;
-      display: block
-    }
-
-    .dots i.on {
-      background: var(--pink);
-      border-color: var(--pink);
-      box-shadow: 0 0 10px var(--pink)
-    }
-
-    .bgrid {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      gap: 8px;
-      margin-top: 12px
-    }
-
-    .bgrid #bk {
-      grid-column: 1/-1
-    }
-
-    select {
-      width: 100%;
-      min-height: 44px;
-      font: 400 .92rem var(--sans);
-      color: #fff;
-      background: rgba(10, 10, 16, .78);
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 10px 10px
-    }
-
-    @media (prefers-reduced-motion:reduce) {
-      * {
-        animation: none !important;
-        transition: none !important
-      }
-
-      .anim .w {
-        opacity: 1
-      }
-    }
-  </style>
-</head>
-
-<body>
-  <canvas id="fx"></canvas>
-  <div class="wrap">
-    <header>
-      <div class="logo">JTrilight</div>
-      <div style="display:flex;gap:12px;align-items:center">
-        <div class="date" id="date"></div><button class="skyb" id="skyb" aria-label="Change the sky">☾</button>
-      </div>
-    </header>
-    <main id="view"></main>
-  </div>
-  <nav class="dock" id="nav"></nav>
-  <div id="toast" role="status"></div>
-  <script>
-    const VERSES = [["Psalm 119:11", "Thy word have I hid in mine heart, that I might not sin against thee."], ["Proverbs 3:5", "Trust in the LORD with all thine heart; and lean not unto thine own understanding."], ["Philippians 4:13", "I can do all things through Christ which strengtheneth me."], ["Isaiah 41:10", "Fear thou not; for I am with thee: be not dismayed; for I am thy God: I will strengthen thee; yea, I will help thee."], ["Psalm 23:1", "The LORD is my shepherd; I shall not want."], ["Joshua 1:9", "Have not I commanded thee? Be strong and of a good courage; be not afraid, neither be thou dismayed: for the LORD thy God is with thee whithersoever thou goest."], ["Romans 8:28", "And we know that all things work together for good to them that love God, to them who are the called according to his purpose."], ["Jeremiah 29:11", "For I know the thoughts that I think toward you, saith the LORD, thoughts of peace, and not of evil, to give you an expected end."], ["John 3:16", "For God so loved the world, that he gave his only begotten Son, that whosoever believeth in him should not perish, but have everlasting life."], ["Matthew 6:33", "But seek ye first the kingdom of God, and his righteousness; and all these things shall be added unto you."], ["Psalm 46:1", "God is our refuge and strength, a very present help in trouble."], ["Proverbs 16:3", "Commit thy works unto the LORD, and thy thoughts shall be established."], ["Galatians 6:9", "And let us not be weary in well doing: for in due season we shall reap, if we faint not."], ["Psalm 27:1", "The LORD is my light and my salvation; whom shall I fear? the LORD is the strength of my life; of whom shall I be afraid?"], ["Matthew 11:28", "Come unto me, all ye that labour and are heavy laden, and I will give you rest."], ["2 Timothy 1:7", "For God hath not given us the spirit of fear; but of power, and of love, and of a sound mind."], ["Psalm 34:8", "O taste and see that the LORD is good: blessed is the man that trusteth in him."], ["Isaiah 40:31", "But they that wait upon the LORD shall renew their strength; they shall mount up with wings as eagles; they shall run, and not be weary; and they shall walk, and not faint."], ["Proverbs 18:10", "The name of the LORD is a strong tower: the righteous runneth into it, and is safe."], ["Psalm 37:4", "Delight thyself also in the LORD; and he shall give thee the desires of thine heart."], ["Matthew 5:16", "Let your light so shine before men, that they may see your good works, and glorify your Father which is in heaven."], ["Romans 12:2", "And be not conformed to this world: but be ye transformed by the renewing of your mind."], ["Psalm 91:1", "He that dwelleth in the secret place of the most High shall abide under the shadow of the Almighty."], ["Lamentations 3:22-23", "It is of the LORD’S mercies that we are not consumed, because his compassions fail not. They are new every morning: great is thy faithfulness."], ["Hebrews 11:1", "Now faith is the substance of things hoped for, the evidence of things not seen."], ["Psalm 118:24", "This is the day which the LORD hath made; we will rejoice and be glad in it."], ["James 1:5", "If any of you lack wisdom, let him ask of God, that giveth to all men liberally, and upbraideth not; and it shall be given him."], ["Colossians 3:23", "And whatsoever ye do, do it heartily, as to the Lord, and not unto men."], ["Psalm 119:105", "Thy word is a lamp unto my feet, and a light unto my path."]];
-    const WORDS = [["ephemeral", "ih-FEM-er-ul", "adjective", "Lasting for a very short time.", "The ephemeral beauty of the sunrise faded within minutes."], ["perspicacious", "pur-spih-KAY-shus", "adjective", "Having a ready insight into things; shrewd.", "Her perspicacious remarks exposed the flaw in the plan."], ["equanimity", "ee-kwuh-NIM-ih-tee", "noun", "Calmness and composure, especially under pressure.", "He met the bad news with remarkable equanimity."], ["magnanimous", "mag-NAN-ih-mus", "adjective", "Generous and forgiving, especially toward a rival.", "The magnanimous winner praised her opponent."], ["ubiquitous", "yoo-BIK-wih-tus", "adjective", "Present or found everywhere.", "Smartphones have become ubiquitous in modern life."], ["sagacious", "suh-GAY-shus", "adjective", "Having sound judgment and wisdom.", "The sagacious elder gave advice that stood the test of time."], ["obfuscate", "OB-fus-kayt", "verb", "To make something unclear or hard to understand.", "Do not obfuscate the truth with unnecessary jargon."], ["ineffable", "in-EF-uh-bul", "adjective", "Too great to be expressed in words.", "They felt an ineffable joy at the birth of the child."], ["perfunctory", "per-FUNK-tuh-ree", "adjective", "Done with little effort or genuine interest.", "He gave a perfunctory nod and left the room."], ["ostentatious", "os-ten-TAY-shus", "adjective", "Designed to impress; showy.", "The ostentatious mansion was visible from miles away."], ["tenacious", "tuh-NAY-shus", "adjective", "Holding firmly on; persistent.", "Her tenacious spirit carried her through the hardest year."], ["lucid", "LOO-sid", "adjective", "Clear and easy to understand; thinking clearly.", "The teacher gave a lucid explanation of the problem."], ["juxtapose", "JUK-stuh-pohz", "verb", "To place side by side to compare or contrast.", "The exhibit juxtaposes old photographs with new ones."], ["equivocal", "ih-KWIV-uh-kul", "adjective", "Open to more than one meaning; deliberately vague.", "His equivocal answer left everyone confused."], ["benevolent", "buh-NEV-uh-lent", "adjective", "Kind, well-meaning and generous.", "A benevolent donor funded the new library."], ["resplendent", "rih-SPLEN-dent", "adjective", "Dazzling in brightness or splendour.", "The bride looked resplendent in gold."], ["serendipity", "ser-un-DIP-ih-tee", "noun", "The happy chance of finding something good without looking for it.", "It was pure serendipity that we met on that train."], ["inexorable", "in-EK-ser-uh-bul", "adjective", "Impossible to stop or change.", "The inexorable tide crept up the sand."], ["quixotic", "kwik-SOT-ik", "adjective", "Extremely idealistic and not realistic.", "Her quixotic dream was to plant a million trees."], ["pernicious", "per-NISH-us", "adjective", "Harmful in a gradual, subtle way.", "Gossip can be a pernicious habit."], ["laconic", "luh-KON-ik", "adjective", "Using very few words.", "His laconic reply said everything in three words."], ["ebullient", "ih-BUL-yunt", "adjective", "Cheerful and full of energy.", "She was ebullient after hearing the good news."], ["munificent", "myoo-NIF-ih-sent", "adjective", "Very generous.", "A munificent gift saved the little school."], ["sanguine", "SANG-gwin", "adjective", "Optimistic, especially in a difficult situation.", "He stayed sanguine despite the delays."], ["indefatigable", "in-dih-FAT-ih-guh-bul", "adjective", "Never tiring; persistent.", "The indefatigable nurse worked through the night."], ["ameliorate", "uh-MEEL-yuh-rayt", "verb", "To make something bad better.", "Prayer helped ameliorate her anxiety."], ["pellucid", "puh-LOO-sid", "adjective", "Translucently clear.", "They swam in the pellucid water of the spring."], ["sonorous", "SON-er-us", "adjective", "Deep, full and rich in sound.", "The sonorous bell called everyone to worship."]];
-    const KEY = "lumen.v1"; let S = { mem: {}, learned: {}, sent: {}, entries: {}, tasks: {}, remind: "20:00", pick: null, wIdx: null, dismissed: "" };
-    try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || "{}")) } catch (e) { }
-    let READY = false, USER = null, QT = 0, PE = 0; try { PE = +localStorage.getItem("lumen.pe") || 0 } catch (e) { }
-    const saveLocal = () => { try { localStorage.setItem(KEY, JSON.stringify(S)) } catch (e) { } };
-    const save = () => { if (READY && USER) S._t = Date.now(); saveLocal(); if (READY && USER) queuePush() };
-    const BASEV = VERSES.length, BASEW = WORDS.length;
-    (S.aiV || []).forEach(x => VERSES.push(x)); (S.aiW || []).forEach(x => WORDS.push(x));
-    const $ = s => document.querySelector(s), $$ = s => document.querySelectorAll(s);
-    const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-    const dkey = d => d.toLocaleDateString("en-CA"); let TODAY = dkey(new Date());
-    const dayN = Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 864e5);
-    function dailyPick(kind, n) {
-      const k = "pick" + kind, p = S[k]; if (p && p.d === TODAY && p.i < n) return p.i; const seen = new Set(S["seen" + kind] || []); if (seen.size >= n) seen.clear();
-      const pool = [...Array(n).keys()].filter(i => !seen.has(i)), i = pool[Math.floor(Math.random() * pool.length)]; seen.add(i); S["seen" + kind] = [...seen]; S[k] = { d: TODAY, i }; save(); return i
-    }
-    const BIBLE_URL = "kjv.json", HASBIB = !!(BIBLE_URL || window.KJV_GZ);
-    const vIdx = () => { const p = S.pickv; if (p && p.d === TODAY && p.i < VERSES.length) return p.i; return HASBIB ? 0 : dailyPick("v", VERSES.length) }, wDaily = () => dailyPick("w", WORDS.length);
-    const hit = () => { S.act = S.act || {}; S.act[TODAY] = (S.act[TODAY] || 0) + 1; save() }, once = k => { if (S[k] !== TODAY) { S[k] = TODAY; hit() } };
-    const toast = m => { const t = $("#toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("show"), 2600) };
-    let tab = "today", lvl = 1, vi = vIdx(), wi = wDaily(), shown = {}, tried = null, first = true;
-    const hr = new Date().getHours();
-    const SKY = hr < 5 ? ["#141c4a", "255,230,170"] : hr < 9 ? ["#6b3a7a", "255,190,150"] : hr < 17 ? ["#2a4fa8", "255,224,150"] : hr < 20 ? ["#7a3560", "255,170,120"] : ["#1b2760", "190,205,255"];
-    document.documentElement.style.setProperty("--sky1", SKY[0]); document.documentElement.style.setProperty("--ray", '"' + SKY[1] + '"');
-    $("#date").textContent = new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
-
-    // ---------- living sky: real sun, real moon, real clock ----------
-    const cv = $("#fx"), cx = cv.getContext("2d"), RM = matchMedia("(prefers-reduced-motion:reduce)").matches, MOB = matchMedia("(hover:none)").matches, DPR = Math.min(devicePixelRatio || 1, MOB ? 1.5 : 2);
-    let W, H, ST = [], CL = [], P = [], t = 0, sh = null, px = 0, py = 0, tx = 0, ty = 0, LW = 0, last = 0, preview = null, pv = -1, GEO = null;
-    try { GEO = JSON.parse(localStorage.getItem("lumen.geo") || "null") } catch (e) { }
-    const LAT = () => GEO ? GEO.lat : 7.4, LON = () => GEO ? GEO.lon : 3.9;
-    try { navigator.geolocation && navigator.geolocation.getCurrentPosition(q => { GEO = { lat: q.coords.latitude, lon: q.coords.longitude }; try { localStorage.setItem("lumen.geo", JSON.stringify(GEO)) } catch (e) { } hdr() }, () => { }, { timeout: 8000, maximumAge: 2592e6 }) } catch (e) { }
-    function sunDay(now) {
-      const R = Math.PI / 180, lat = LAT() * R, lon = LON(), J = now / 864e5 + 2440587.5; let best = null;
-      for (let k = -1; k <= 1; k++) {
-        const n = Math.ceil(J - 2451545 + .0008) + k, Js = n - lon / 360, M = ((357.5291 + .98560028 * Js) % 360) * R, C = (1.9148 * Math.sin(M) + .02 * Math.sin(2 * M) + .0003 * Math.sin(3 * M)) * R, l = M + C + Math.PI + 102.9372 * R;
-        const Jt = 2451545 + Js + .0053 * Math.sin(M) - .0069 * Math.sin(2 * l), sd = Math.sin(l) * Math.sin(23.4397 * R), cd = Math.cos(Math.asin(sd));
-        const co = (Math.sin(-.833 * R) - Math.sin(lat) * sd) / (Math.cos(lat) * cd), w = Math.acos(Math.max(-1, Math.min(1, co))) / (2 * Math.PI), tr = (Jt - 2440587.5) * 864e5, o = { rise: tr - w * 864e5, set: tr + w * 864e5, tr };
-        if (!best || Math.abs(now - tr) < Math.abs(now - best.tr)) best = o
-      } return best
-    }
-    const moonPh = n => { const q = ((n / 864e5 + 2440587.5 - 2451550.1) / 29.530588853) % 1; return q < 0 ? q + 1 : q };
-    const PHS = { night: { c: ["#000000", "#04050c", "#0d0f20"], st: 1, cl: .06, sun: 0, mo: 1 }, dusk: { c: ["#241f55", "#d94a85", "#ffb27a"], st: .35, cl: .45, sun: 1, mo: .3 }, morning: { c: ["#6f93e6", "#f7b6cf", "#ffe6d2"], st: .08, cl: .7, sun: 1, mo: 0 }, day: { c: ["#2f7cf5", "#76b4ff", "#d6edff"], st: 0, cl: .72, sun: 1, mo: 0 } };
-    const hx = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), mix = (a, b, f) => a + (b - a) * f;
-    function blend(a, b, f) { const o = { c: a.c.map((x, i) => { const p = hx(x), q = hx(b.c[i]); return "rgb(" + p.map((v, j) => Math.round(mix(v, q[j], f))).join(",") + ")" }) };["st", "cl", "sun", "mo"].forEach(k => o[k] = mix(a[k], b[k], f)); return o }
-    function skyNow() {
-      const now = preview != null ? preview : Date.now(), d = sunDay(now), m = 6e4, K = [[d.rise - 45 * m, "night"], [d.rise, "morning"], [d.rise + 120 * m, "day"], [d.set - 120 * m, "day"], [d.set, "dusk"], [d.set + 45 * m, "night"]];
-      let a = "night", b = "night", f = 0; if (now >= K[0][0] && now < K[5][0]) for (let i = 0; i < 5; i++)if (now >= K[i][0] && now < K[i + 1][0]) { a = K[i][1]; b = K[i + 1][1]; f = (now - K[i][0]) / (K[i + 1][0] - K[i][0]); break }
-      return { p: blend(PHS[a], PHS[b], f), d, now, name: f < .5 ? a : b }
-    }
-    function hdr() {
-      const d = sunDay(Date.now()), f = x => new Date(x).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }), e = $("#date");
-      e.innerHTML = new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" }) + `<br><small style="opacity:.85" title="Sunrise and sunset where you are">↑ ${f(d.rise)} · ↓ ${f(d.set)}</small>`; e.style.textAlign = "right"
-    }
-    function mkCloud(s) {
-      const c = document.createElement("canvas"); c.width = 270 * s; c.height = 120 * s; const g = c.getContext("2d"); g.fillStyle = "#fff"; g.shadowColor = "#fff"; g.shadowBlur = 14 * s;
-      [[45, 70, 30], [90, 54, 38], [140, 62, 34], [185, 70, 26], [115, 78, 32]].forEach(a => { g.beginPath(); g.arc(a[0] * s, a[1] * s, a[2] * s, 0, 6.3); g.fill() }); return c
-    }
-    function size() {
-      W = innerWidth; H = innerHeight; cv.width = W * DPR; cv.height = H * DPR; cx.setTransform(DPR, 0, 0, DPR, 0, 0); if (W === LW) return; LW = W;
-      ST = Array.from({ length: MOB ? 110 : 170 }, () => ({ x: Math.random() * W, y: Math.random() * H * .9, r: Math.random() * 1.3 + .3, p: Math.random() * 6 }));
-      CL = Array.from({ length: MOB ? 5 : 7 }, () => { const s = .6 + Math.random() * .9; return { c: mkCloud(s), x: Math.random() * W, y: H * (.04 + Math.random() * .5), sp: .1 + s * .18, d: s } })
-    }
-    addEventListener("resize", size); size();
-    addEventListener("pointermove", e => { tx = e.clientX / W - .5; ty = e.clientY / H - .5 });
-    addEventListener("deviceorientation", e => { if (e.gamma != null) { tx = Math.max(-.5, Math.min(.5, e.gamma / 60)); ty = Math.max(-.5, Math.min(.5, (e.beta - 40) / 90)) } });
-    addEventListener("pointerdown", e => { const g = e.target; if (g === document.body || g.id === "view" || g.classList.contains("wrap")) burst(e.clientX, e.clientY) });
-    function burst(x, y) { if (RM) return; for (let i = 0; i < 40; i++) { const a = Math.random() * 6.28, v = Math.random() * 5 + 2; P.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 2, l: 1, c: Math.random() < .5 ? "255,255,255" : "255,110,175" }) } }
-    function drawMoon(x, y, r, ph, al) {
-      cx.save(); cx.globalAlpha = al; cx.translate(x, y); const k = (1 - Math.cos(2 * Math.PI * ph)) / 2, gl = cx.createRadialGradient(0, 0, r * .6, 0, 0, r * 5);
-      gl.addColorStop(0, `rgba(255,255,255,${.12 + .3 * k})`); gl.addColorStop(1, "rgba(255,255,255,0)"); cx.fillStyle = gl; cx.fillRect(-r * 5, -r * 5, r * 10, r * 10);
-      cx.fillStyle = "#222636"; cx.beginPath(); cx.arc(0, 0, r, 0, 6.3); cx.fill();
-      const wax = ph < .5, c = Math.cos(2 * Math.PI * ph), g = cx.createRadialGradient(-r * .2, -r * .2, r * .1, 0, 0, r); g.addColorStop(0, "#fff"); g.addColorStop(1, "#cfd3df"); cx.fillStyle = g;
-      cx.beginPath(); cx.arc(0, 0, r, -Math.PI / 2, Math.PI / 2, !wax); cx.ellipse(0, 0, Math.max(.01, r * Math.abs(c)), r, 0, Math.PI / 2, -Math.PI / 2, wax ? c > 0 : c < 0); cx.fill(); cx.restore()
-    }
-    function frame(ts) {
-      if (ts && MOB && ts - last < 30) { requestAnimationFrame(frame); return } last = ts || 0; t += MOB ? .032 : .016; px += (tx - px) * .05; py += (ty - py) * .05;
-      const K = skyNow(), p = K.p, d = K.d, now = K.now, h = document.documentElement;
-      if (h.dataset.ph !== K.name) { h.dataset.ph = K.name; $("#skyb").textContent = p.mo > .5 ? "☾" : "☀" }
-      const g = cx.createLinearGradient(0, 0, 0, H); p.c.forEach((c, i) => g.addColorStop(i / 2, c)); cx.fillStyle = g; cx.fillRect(0, 0, W, H);
-      if (p.st > .01) ST.forEach(m => { cx.fillStyle = `rgba(255,255,255,${p.st * (.2 + .75 * Math.abs(Math.sin(t * 1.2 + m.p)))})`; cx.beginPath(); cx.arc(m.x + px * 10 * m.r, m.y + py * 6 * m.r, m.r, 0, 6.3); cx.fill() });
-      if (p.sun > .02) {
-        const pr = Math.max(-.12, Math.min(1.12, (now - d.rise) / (d.set - d.rise))), sx = W * (.1 + .8 * pr) - px * 30, sy = H * (.68 - .55 * Math.sin(Math.PI * pr)) - py * 20, low = 1 - Math.max(0, Math.sin(Math.PI * pr));
-        cx.globalAlpha = p.sun; const gl = cx.createRadialGradient(sx, sy, 0, sx, sy, 300); gl.addColorStop(0, "rgba(255,252,235,.95)"); gl.addColorStop(.12, `rgba(255,${Math.round(236 - 50 * low)},${Math.round(190 - 60 * low)},.6)`); gl.addColorStop(1, "rgba(255,190,160,0)");
-        cx.fillStyle = gl; cx.fillRect(sx - 300, sy - 300, 600, 600);
-        cx.save(); cx.translate(sx, sy); cx.rotate(t * .05); cx.fillStyle = "rgba(255,255,255,.07)"; for (let i = 0; i < 10; i++) { cx.rotate(.628); cx.beginPath(); cx.moveTo(0, 0); cx.lineTo(900, -60); cx.lineTo(900, 60); cx.fill() } cx.restore();
-        cx.fillStyle = `rgb(255,${Math.round(253 - 50 * low)},${Math.round(242 - 100 * low)})`; cx.beginPath(); cx.arc(sx, sy, 40 + 14 * low, 0, 6.3); cx.fill(); cx.globalAlpha = 1
-      }
-      if (p.mo > .02) { const nl = 864e5 - (d.set - d.rise); let f = now > d.set ? (now - d.set) / nl : now < d.rise ? (now + 864e5 - d.set) / nl : .5; f = Math.max(0, Math.min(1, f)); drawMoon(W * (.12 + .76 * f) - px * 20, H * (.46 - .34 * Math.sin(Math.PI * f)) - py * 14, 36, moonPh(now), p.mo) }
-      CL.forEach(c => { c.x += c.sp; if (c.x > W + 20) c.x = -300; cx.globalAlpha = p.cl; cx.drawImage(c.c, c.x + px * 40 * c.d, c.y + py * 20 * c.d) }); cx.globalAlpha = 1;
-      if (p.mo > .8 && !sh && !RM && Math.random() < .005) sh = { x: Math.random() * W * .8, y: Math.random() * H * .3, l: 1 };
-      if (sh) { cx.strokeStyle = `rgba(255,255,255,${sh.l})`; cx.lineWidth = 1.5; cx.beginPath(); cx.moveTo(sh.x, sh.y); cx.lineTo(sh.x - 70, sh.y - 35); cx.stroke(); sh.x += 9; sh.y += 4.5; sh.l -= .022; if (sh.l <= 0) sh = null }
-      P = P.filter(q => q.l > 0); P.forEach(q => { q.x += q.vx; q.y += q.vy; q.vy += .14; q.l -= .018; cx.fillStyle = `rgba(${q.c},${q.l})`; cx.beginPath(); cx.arc(q.x, q.y, 2.2 * q.l + .6, 0, 6.3); cx.fill() });
-      if (!RM || P.length) requestAnimationFrame(frame)
-    }
-    frame();
-    $("#skyb").onclick = () => {
-      if (window.DeviceOrientationEvent && DeviceOrientationEvent.requestPermission && !window.tiltAsked) { window.tiltAsked = 1; DeviceOrientationEvent.requestPermission().catch(() => { }) }
-      const d = sunDay(Date.now()), m = 6e4, L = [["dawn", d.rise + 15 * m], ["midday", d.tr], ["sunset", d.set - 8 * m], ["night", d.tr + 600 * m]]; pv = (pv + 1) % 5;
-      if (pv === 4) { preview = null; toast("Back to the live sky") } else { preview = L[pv][1]; toast("Previewing " + L[pv][0] + " · tap again") } if (RM) frame()
-    };
-    const burstAt = el => { const r = el.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2); if (RM) frame() };
-
-    // ---------- helpers ----------
-    let spkT; function speak(txt, rate = .9, bars) {
-      if (!window.speechSynthesis) { toast("Speech isn’t supported in this browser."); return null }
-      speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(txt); u.lang = "en-US"; u.rate = rate;
-      const b = bars && $(".bars"); if (b) { b.classList.add("on"); clearTimeout(spkT); spkT = setTimeout(() => b.classList.remove("on"), 700 + txt.length * 140 / rate); u.onend = () => b.classList.remove("on") }
-      const vs = speechSynthesis.getVoices(), vo = vs.find(x => /^en[-_](US|GB|NG)/i.test(x.lang)) || vs.find(x => /^en/i.test(x.lang)); if (vo) u.voice = vo; setTimeout(() => { try { speechSynthesis.resume() } catch (e) { } speechSynthesis.speak(u) }, 60); return u
-    }
-    function sing(txt, root) {
-      const els = [...root.querySelectorAll(".w")], st = []; let p = 0; txt.split(" ").forEach(w => { st.push(p); p += w.length + 1 });
-      els.forEach(e => e.classList.remove("lit")); let got = 0; const u = speak(txt, .85); if (!u) return;
-      u.onboundary = e => { got = 1; const k = st.findIndex((s, i) => e.charIndex >= s && (st[i + 1] === undefined || e.charIndex < st[i + 1])); els.forEach((x, i) => x.classList.toggle("lit", i <= k)) };
-      u.onend = () => els.forEach(x => x.classList.remove("lit"));
-      setTimeout(() => { if (!got) els.forEach((x, i) => setTimeout(() => x.classList.add("lit"), i * 430)) }, 900);
-    }
-    function syllables() { const s = [...$$(".syl span")]; speak(WORDS[wi][0], .45, 1); s.forEach((x, i) => { setTimeout(() => { s.forEach(y => y.classList.remove("lit")); x.classList.add("lit") }, i * 650); }); setTimeout(() => s.forEach(y => y.classList.remove("lit")), s.length * 650) }
-    const wspans = (txt, anim) => txt.split(" ").map((w, i) => `<span class="w"${anim ? ` style="animation-delay:${i * 65}ms"` : ""}>${esc(w)}</span>`).join(" ");
-    const norm = s => s.toLowerCase().replace(/[^a-z' ]/g, " ").split(/\s+/).filter(Boolean);
-    const entry = () => S.entries[TODAY] || (S.entries[TODAY] = { text: "", mood: "" }), tasks = () => S.tasks[TODAY] || (S.tasks[TODAY] = []);
-    const lvlOf = k => { const a = (S.act && S.act[k]) || 0, e = S.entries[k], j = e && e.text && e.text.trim() ? 1 : 0, n = a || j; return n >= 5 ? 4 : n >= 3 ? 3 : n >= 2 ? 2 : n >= 1 ? 1 : 0 };
-    function streak() { let n = 0, d = new Date(); for (; ;) { if (lvlOf(dkey(d))) n++; else if (n || dkey(d) !== TODAY) break; d.setDate(d.getDate() - 1) } return n }
-    function best() { let b = 0, c = 0, d = new Date(); d.setDate(d.getDate() - 365); for (let i = 0; i <= 365; i++) { if (lvlOf(dkey(d))) b = Math.max(b, ++c); else c = 0; d.setDate(d.getDate() + 1) } return b }
-    function heat() {
-      const WK = 18, td = new Date(), st = new Date(); st.setDate(td.getDate() - (WK - 1) * 7 - td.getDay()); let c = "", ml = "", pm = -1;
-      for (let i = 0; i < WK * 7; i++) {
-        const d = new Date(st); d.setDate(st.getDate() + i); const k = dkey(d), n = lvlOf(k), a = (S.act && S.act[k]) || (n ? 1 : 0);
-        if (i % 7 === 0) { const m = d.getMonth(); ml += `<span>${m !== pm ? d.toLocaleDateString(undefined, { month: "short" }) : ""}</span>`; pm = m }
-        c += k > TODAY ? `<i class="f"></i>` : `<i class="l${n}${k === TODAY ? " td" : ""}" data-h="${d.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" })}: ${a ? a + (a > 1 ? " things done" : " thing done") : "nothing logged"}"></i>`
-      }
-      return `<div class="hm" style="--wk:${WK}">${ml}</div><div class="heat" style="--wk:${WK}">${c}</div>`
-    }
-    const ring = (v, m, l, c) => { const C = 2 * Math.PI * 34; return `<div class="ring"><svg width="86" height="86" viewBox="0 0 86 86"><circle cx="43" cy="43" r="34" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="5"/><circle cx="43" cy="43" r="34" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - Math.min(v / m, 1))}" transform="rotate(-90 43 43)" style="filter:drop-shadow(0 0 5px ${c})"/><text x="43" y="50" text-anchor="middle" class="b"><tspan style="font:600 22px Inter,sans-serif;fill:#f5f5fc">${v}</tspan></text></svg>${l}</div>` };
-    const taskList = () => tasks().map((x, i) => `<div class="task ${x.d ? "d" : ""}"><input type="checkbox" data-k="${i}" ${x.d ? "checked" : ""} aria-label="Done"><span>${esc(x.t)}</span><button class="x" data-x="${i}" aria-label="Remove">×</button></div>`).join("");
-    const taskAdd = () => `<div class="add"><input type="text" id="nt" placeholder="Add something to accomplish…"><button class="btn gold" id="at">Add</button></div>`;
-
-    // ---------- views ----------
-    const ICON = { today: '<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>', verse: '<path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2zM4 19a2 2 0 012-2h13"/>', words: '<path d="M5 19L12 4l7 15M8 14h8"/>', journal: '<path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/>' };
-    const TABS = [["today", "Today"], ["verse", "Verse"], ["words", "Words"], ["journal", "Journal"]];
-    let jMode = "list", jKey = TODAY, jq = "";
-    const ent = k => S.entries[k] || (S.entries[k] = { title: "", text: "", mood: "" });
-    const ttl = e => e.title || (e.text || "").trim().split(/\s+/).slice(0, 4).join(" ") || "Untitled";
-    const syl = w => w[1].split("-").map(x => `<span class="${x === x.toUpperCase() ? "st" : ""}">${esc(x)}</span>`).join("");
-    function nav() { $("#nav").innerHTML = TABS.map(([k, n]) => `<button class="${k === tab ? "on" : ""}" data-t="${k}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>${n}</button>`).join(""); $$("#nav button").forEach(b => b.onclick = () => go(b.dataset.t)) }
-    function go(k) { tab = k; shown = {}; tried = null; if (k === "journal") jMode = "list"; window.speechSynthesis && speechSynthesis.cancel(); LIVE && LIVE.stop && LIVE.stop(); nav(); render(); scrollTo({ top: 0, behavior: "smooth" }) }
-    function render() { const v = $("#view"); v.style.animation = "none"; v.offsetWidth; v.style.animation = ""; ({ today, verse, words, journal })[tab](v); first = false; bind() }
-
-    function today(v) {
-      const [ref, txt] = VERSES[vIdx()], w = WORDS[wDaily()], ts = tasks(), need = !(entry().text || "").trim(), yk = (() => { const q = new Date(); q.setDate(q.getDate() - 1); return dkey(q) })(), ye = S.entries[yk], yPanel = ye && (ye.text || "").trim() ? `<section class="panel"><div class="meta">Yesterday’s page · kept safe</div><strong style="display:block;margin-top:4px">${esc(ttl(ye))}</strong><p class="lbl" style="margin:4px 0 0;text-shadow:none">${esc(ye.text.trim().slice(0, 140))}${ye.text.trim().length > 140 ? "…" : ""}</p><div class="row"><button class="btn" data-e="${yk}">Read yesterday</button></div></section>` : "";
-      v.innerHTML = `<h1 class="h1">${hr < 12 ? "Good morning." : hr < 18 ? "Good afternoon." : "Good evening."}<br><span class="grad">${hr >= 19 || hr < 5 ? "Here’s tonight’s light." : "Here’s today’s light."}</span></h1><p class="sub">A fresh verse and word, picked at random just for today.</p>
- ${need && new Date().toTimeString().slice(0, 5) >= S.remind && S.dismissed !== TODAY ? `<div class="banner"><div><b>Time to log your day</b><div class="lbl">A few lines is all it takes.</div></div><div style="display:flex;gap:8px"><button class="btn pri" id="wr">Write</button><button class="btn" id="snooze">Later</button></div></div>` : ""}
- <section class="panel"><div class="meta">${esc(ref)}</div><p class="verse ${first ? "anim" : ""}" id="vs">${wspans(txt, first)}</p><div class="row"><button class="btn pri" data-go="verse">Memorize</button><button class="btn" id="say">♪ Listen</button><button class="btn" id="shuf">Another verse</button></div></section>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#000000"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-title" content="JTrilight"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="format-detection" content="telephone=no">
+<title>JTrilight – Daily Verse, Words & Journal</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--panel:rgba(6,6,10,.64);--line:rgba(255,255,255,.16);--txt:#fff;--mute:#c4c5d3;--pink:#ff5fa2;--pink2:#ff9cc7;--sans:"Poppins",system-ui,-apple-system,"Segoe UI",sans-serif;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}button{touch-action:manipulation}html{scroll-padding-top:env(safe-area-inset-top,0px);-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;min-height:100dvh;background:transparent;color:var(--txt);font:400 .97rem/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+html{min-height:100%;background:linear-gradient(180deg,var(--s0,#000),var(--s1,#04050c) 55%,var(--s2,#0d0f20)) var(--s0,#000)}
+#fx{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;pointer-events:none;z-index:0}
+.wrap{position:relative;z-index:1;max-width:520px;margin:0 auto;padding:14px max(18px,env(safe-area-inset-right)) 130px max(18px,env(safe-area-inset-left))}
+header{display:flex;justify-content:space-between;align-items:center}
+.logo{font:700 1.1rem var(--sans);color:#fff;text-shadow:0 1px 12px rgba(0,0,0,.4)}.logo::before{content:"✦ ";color:var(--pink)}
+.date{font-size:.8rem;color:#fff;opacity:.9;text-shadow:0 1px 10px rgba(0,0,0,.5)}
+.skyb{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:#fff;font-size:1.1rem;cursor:pointer;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+#view{animation:fade .5s}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes rise{from{opacity:0;filter:blur(6px);transform:translateY(12px)}to{opacity:1;filter:none;transform:none}}
+@keyframes shine{to{background-position:-250% 0}}
+.h1{font:700 clamp(2.1rem,10.5vw,2.9rem)/1.12 var(--sans);letter-spacing:-.03em;text-align:center;margin:30px 0 10px;text-shadow:0 2px 22px rgba(0,0,0,.35)}.h1.sm{font-size:clamp(1.8rem,8.6vw,2.4rem);margin-top:24px}
+.grad{background:linear-gradient(100deg,#fff 0%,#ffc4de 28%,#fff 50%,#ffb0d2 72%,#fff 100%);background-size:250% 100%;animation:shine 6s linear infinite;-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 2px 14px rgba(0,0,0,.4))}
+.sub{text-align:center;color:#fff;opacity:.92;margin:0 0 20px;text-shadow:0 1px 12px rgba(0,0,0,.5)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:20px;margin:14px 0;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 14px 40px -18px rgba(0,0,0,.7)}
+.meta{font:600 .8rem var(--sans);color:var(--mute)}
+.verse{font:600 1.3rem/1.5 var(--sans);letter-spacing:-.01em;margin:10px 0 4px}
+.anim .w{opacity:0;animation:rise .8s forwards}
+.w{transition:color .3s,text-shadow .3s}.w.lit{color:var(--pink2);text-shadow:0 0 18px rgba(255,95,162,.9)}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 0}
+.btn{min-height:44px;border:1px solid var(--line);background:rgba(8,8,12,.6);color:#fff;font:500 .88rem var(--sans);padding:10px 18px;border-radius:999px;cursor:pointer;transition:.2s;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.btn.pri{background:linear-gradient(180deg,#fff,#e6e6ec 55%,#cdcdd7);color:#0a0a0d;border:0;font-weight:600;box-shadow:0 8px 22px -10px rgba(255,255,255,.7),inset 0 1px 0 #fff}
+:focus-visible{outline:2px solid var(--pink);outline-offset:3px}
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:9;display:flex;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));background:rgba(4,4,8,.82);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-top:1px solid var(--line)}
+.dock button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:none;color:#a9aabb;font:500 .7rem var(--sans);padding:6px 0;min-height:48px;cursor:pointer;max-width:130px;margin:0 auto}
+.dock button.on{color:var(--pink2)}.dock button.on svg{filter:drop-shadow(0 0 8px var(--pink))}
+.top{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:12px}.big{font:700 2.4rem/1 var(--sans);background:linear-gradient(180deg,#fff,#ffc4de);-webkit-background-clip:text;background-clip:text;color:transparent}.big.s{font-size:1.5rem;text-align:right}
+.hm{display:grid;grid-template-columns:repeat(var(--wk),1fr);gap:3px;font-size:.6rem;color:var(--mute);height:14px;margin-bottom:2px}.hm span{white-space:nowrap}
+.heat{display:grid;grid-template-columns:repeat(var(--wk),1fr);grid-template-rows:repeat(7,auto);grid-auto-flow:column;gap:3px}
+.heat i{display:block;aspect-ratio:1;border-radius:3px;background:rgba(255,255,255,.1);cursor:pointer}
+.heat i.l1{background:#5e2a45}.heat i.l2{background:#a63a72}.heat i.l3{background:#ff5fa2}.heat i.l4{background:#fff;box-shadow:0 0 8px rgba(255,255,255,.8)}
+.heat i.td{outline:1.5px solid #fff;outline-offset:1px}.heat i.f{visibility:hidden}
+.legend{display:flex;gap:4px;align-items:center;justify-content:flex-end;font-size:.68rem;color:var(--mute);margin-top:10px}.legend i{width:11px;height:11px;border-radius:3px;background:rgba(255,255,255,.1)}
+.legend i.l1{background:#5e2a45}.legend i.l2{background:#a63a72}.legend i.l3{background:#ff5fa2}.legend i.l4{background:#fff}
+.stats{display:flex;justify-content:space-evenly;padding:16px 8px}
+.ring{text-align:center;font-size:.76rem;color:var(--mute)}.ring svg{display:block;margin:0 auto 4px}
+.word{font:700 clamp(2.1rem,10vw,2.8rem)/1.1 var(--sans);letter-spacing:-.03em;margin:8px 0;background:linear-gradient(180deg,#fff 30%,#ffc4de);-webkit-background-clip:text;background-clip:text;color:transparent}
+.syl{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}
+.syl span{padding:3px 12px;border:1px solid var(--line);border-radius:999px;font-weight:500;font-size:.86rem;color:var(--mute);transition:.25s}
+.syl span.st{color:var(--pink2);border-color:rgba(255,95,162,.6)}.syl span.lit{background:var(--pink);color:#fff;border-color:var(--pink);transform:scale(1.12)}
+.bars{display:flex;gap:3px;align-items:end;height:24px;margin:4px 0}.bars i{width:4px;height:5px;background:var(--pink2);border-radius:3px}
+.bars.on i{animation:bar .6s ease-in-out infinite alternate}.bars.on i:nth-child(2n){animation-delay:.15s}.bars.on i:nth-child(3n){animation-delay:.3s}
+@keyframes bar{to{height:24px}}
+.ex{color:#dcdce8;font-style:italic;margin:6px 0 0}
+.seg{display:flex;gap:3px;padding:4px;background:rgba(255,255,255,.07);border-radius:14px;margin:12px 0}
+.seg button{flex:1;border:0;background:none;color:var(--mute);font:500 .78rem var(--sans);padding:10px 2px;border-radius:11px;cursor:pointer}
+.seg button.on{background:rgba(255,95,162,.3);color:#fff}
+.blank{display:inline-block;height:1.3em;min-width:1.8em;vertical-align:-.12em;margin:0 3px;border:0;border-bottom:2px solid var(--pink);background:rgba(255,95,162,.2);cursor:pointer;border-radius:6px 6px 0 0}
+.hit{color:#fff;text-shadow:0 0 12px #fff}.miss{color:var(--pink2);text-decoration:underline wavy}
+textarea,input[type=text],input[type=time]{width:100%;font:400 1rem var(--sans);color:#fff;background:rgba(6,6,10,.62);border:1px solid var(--line);border-radius:18px;padding:14px 16px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+::placeholder{color:#9d9eb2}
+.search{position:relative;display:block;margin:6px 0 4px}.search svg{position:absolute;left:16px;top:50%;transform:translateY(-50%);color:var(--mute)}.search input{padding-left:46px;height:52px}
+#list{background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:4px 18px 10px;margin-top:14px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.mo{font:600 .82rem var(--sans);color:var(--pink2);margin:20px 0 2px}
+.ent{display:flex;gap:18px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:14px 2px;color:inherit;cursor:pointer;font:inherit}.ent:last-child{border:0}
+.dt{width:38px;flex:none;text-align:center}.dt small{display:block;font-size:.7rem;font-weight:500;color:var(--mute)}.dt b{font:700 1.4rem/1.1 var(--sans)}
+.et{min-width:0}.et strong{display:block;font-weight:600;margin-bottom:2px}.et span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:#cfd0dd;font-size:.88rem;line-height:1.5}
+.back{background:none;border:0;color:#fff;font:600 1rem var(--sans);padding:12px 0;cursor:pointer;text-shadow:0 1px 10px rgba(0,0,0,.5)}
+.ttl{font:700 1.4rem var(--sans);margin-bottom:10px}.body{font-size:1.02rem;line-height:1.7;min-height:260px;resize:none}
+.sec{font:700 1.1rem var(--sans);margin:26px 2px 6px;text-shadow:0 1px 12px rgba(0,0,0,.5)}.lbl{color:#e3e3ee;font-size:.86rem;text-shadow:0 1px 8px rgba(0,0,0,.45)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{border:1px solid var(--line);background:rgba(6,6,10,.6);color:#fff;padding:9px 14px;border-radius:999px;font:500 .8rem var(--sans);cursor:pointer;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.chip.on{background:var(--pink);border-color:var(--pink)}.chip.done::after{content:" ✓"}
+.banner{display:flex;gap:12px;align-items:center;justify-content:space-between;border:1px solid rgba(255,95,162,.7);border-radius:20px;padding:14px 16px;margin:0 0 14px;background:rgba(6,6,10,.7);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.task{display:flex;align-items:center;gap:14px;padding:12px 2px;border-bottom:1px solid var(--line)}
+.task input{appearance:none;-webkit-appearance:none;width:24px;height:24px;border:2px solid #fff;border-radius:50%;cursor:pointer;flex:none;transition:.25s}
+.task input:checked{background:var(--pink);border-color:var(--pink);box-shadow:0 0 14px var(--pink)}
+.task.d span{text-decoration:line-through;color:var(--mute)}.task .x{margin-left:auto;border:0;background:none;color:var(--mute);font-size:1.4rem;cursor:pointer;padding:4px 8px}
+.add{display:flex;gap:8px;margin-top:14px}
+.orbs{display:flex;gap:14px;margin:10px 0}
+.orbs button{border:0;width:44px;height:44px;border-radius:50%;cursor:pointer;opacity:.55;background:radial-gradient(circle at 32% 28%,#fff9,var(--c) 58%);transition:.25s}
+.orbs button.on{opacity:1;box-shadow:0 0 0 3px #000,0 0 0 5px var(--c),0 0 24px var(--c)}
+#toast{position:fixed;left:50%;top:calc(16px + env(safe-area-inset-top,0px));transform:translate(-50%,-30px);z-index:20;background:#fff;color:#0a0a0d;padding:10px 20px;border-radius:999px;font-weight:600;font-size:.88rem;opacity:0;pointer-events:none;transition:.35s;max-width:90vw;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.4)}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+@media (hover:hover){.w:hover{color:var(--pink2);text-shadow:0 0 18px rgba(255,95,162,.9)}.btn:hover{background:rgba(255,255,255,.14);transform:translateY(-1px)}.btn.pri:hover{background:linear-gradient(180deg,#fff,#ffe0ee 60%,#ffc2dc)}}
+.btn:active,.chip:active,.seg button:active{transform:scale(.96)}
+button{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}body{overscroll-behavior-y:none}
+@media (hover:none),(max-width:600px){.panel,.btn,.chip,.banner,#list,textarea,input[type=text],input[type=time],.skyb{backdrop-filter:none;-webkit-backdrop-filter:none}.panel,.banner,#list{background:rgba(6,6,10,.8)}.btn,.chip,textarea,input[type=text],input[type=time]{background:rgba(10,10,16,.78)}}
+@media (max-width:380px){.panel{padding:16px;border-radius:20px}.verse{font-size:1.16rem}.btn{padding:10px 14px;font-size:.84rem}.row{gap:8px}.stats{padding:12px 4px}.h1{margin-top:22px}}
+.mic{width:64px;height:64px;border-radius:50%;border:0;background:linear-gradient(180deg,#fff,#cfcfd8);color:#0a0a0d;display:grid;place-items:center;cursor:pointer;flex:none;position:relative}
+.mic.on{background:linear-gradient(180deg,#ff9cc7,#ff5fa2);color:#fff}.mic.on::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid var(--pink);animation:pulse 1.2s infinite}
+@keyframes pulse{from{transform:scale(.9);opacity:1}to{transform:scale(1.35);opacity:0}}
+.btn.on{background:var(--pink);border-color:var(--pink)}
+.dots{display:flex;gap:6px;margin-bottom:6px}.dots i{width:12px;height:12px;border-radius:50%;border:2px solid #fff;display:block}.dots i.on{background:var(--pink);border-color:var(--pink);box-shadow:0 0 10px var(--pink)}
+.bgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px}.bgrid #bk{grid-column:1/-1}
+select{width:100%;min-height:44px;font:400 .92rem var(--sans);color:#fff;background:rgba(10,10,16,.78);border:1px solid var(--line);border-radius:14px;padding:10px 10px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.anim .w{opacity:1}}
+</style></head><body>
+<canvas id="fx"></canvas>
+<div class="wrap"><header><div class="logo">JTrilight</div><div style="display:flex;gap:12px;align-items:center"><div class="date" id="date"></div><button class="skyb" id="skyb" aria-label="Change the sky">☾</button></div></header><main id="view"></main></div>
+<nav class="dock" id="nav"></nav><div id="toast" role="status"></div>
+<script>
+const VERSES=[["Psalm 119:11","Thy word have I hid in mine heart, that I might not sin against thee."],["Proverbs 3:5","Trust in the LORD with all thine heart; and lean not unto thine own understanding."],["Philippians 4:13","I can do all things through Christ which strengtheneth me."],["Isaiah 41:10","Fear thou not; for I am with thee: be not dismayed; for I am thy God: I will strengthen thee; yea, I will help thee."],["Psalm 23:1","The LORD is my shepherd; I shall not want."],["Joshua 1:9","Have not I commanded thee? Be strong and of a good courage; be not afraid, neither be thou dismayed: for the LORD thy God is with thee whithersoever thou goest."],["Romans 8:28","And we know that all things work together for good to them that love God, to them who are the called according to his purpose."],["Jeremiah 29:11","For I know the thoughts that I think toward you, saith the LORD, thoughts of peace, and not of evil, to give you an expected end."],["John 3:16","For God so loved the world, that he gave his only begotten Son, that whosoever believeth in him should not perish, but have everlasting life."],["Matthew 6:33","But seek ye first the kingdom of God, and his righteousness; and all these things shall be added unto you."],["Psalm 46:1","God is our refuge and strength, a very present help in trouble."],["Proverbs 16:3","Commit thy works unto the LORD, and thy thoughts shall be established."],["Galatians 6:9","And let us not be weary in well doing: for in due season we shall reap, if we faint not."],["Psalm 27:1","The LORD is my light and my salvation; whom shall I fear? the LORD is the strength of my life; of whom shall I be afraid?"],["Matthew 11:28","Come unto me, all ye that labour and are heavy laden, and I will give you rest."],["2 Timothy 1:7","For God hath not given us the spirit of fear; but of power, and of love, and of a sound mind."],["Psalm 34:8","O taste and see that the LORD is good: blessed is the man that trusteth in him."],["Isaiah 40:31","But they that wait upon the LORD shall renew their strength; they shall mount up with wings as eagles; they shall run, and not be weary; and they shall walk, and not faint."],["Proverbs 18:10","The name of the LORD is a strong tower: the righteous runneth into it, and is safe."],["Psalm 37:4","Delight thyself also in the LORD; and he shall give thee the desires of thine heart."],["Matthew 5:16","Let your light so shine before men, that they may see your good works, and glorify your Father which is in heaven."],["Romans 12:2","And be not conformed to this world: but be ye transformed by the renewing of your mind."],["Psalm 91:1","He that dwelleth in the secret place of the most High shall abide under the shadow of the Almighty."],["Lamentations 3:22-23","It is of the LORD’S mercies that we are not consumed, because his compassions fail not. They are new every morning: great is thy faithfulness."],["Hebrews 11:1","Now faith is the substance of things hoped for, the evidence of things not seen."],["Psalm 118:24","This is the day which the LORD hath made; we will rejoice and be glad in it."],["James 1:5","If any of you lack wisdom, let him ask of God, that giveth to all men liberally, and upbraideth not; and it shall be given him."],["Colossians 3:23","And whatsoever ye do, do it heartily, as to the Lord, and not unto men."],["Psalm 119:105","Thy word is a lamp unto my feet, and a light unto my path."]];
+const WORDS=[["ephemeral","ih-FEM-er-ul","adjective","Lasting for a very short time.","The ephemeral beauty of the sunrise faded within minutes."],["perspicacious","pur-spih-KAY-shus","adjective","Having a ready insight into things; shrewd.","Her perspicacious remarks exposed the flaw in the plan."],["equanimity","ee-kwuh-NIM-ih-tee","noun","Calmness and composure, especially under pressure.","He met the bad news with remarkable equanimity."],["magnanimous","mag-NAN-ih-mus","adjective","Generous and forgiving, especially toward a rival.","The magnanimous winner praised her opponent."],["ubiquitous","yoo-BIK-wih-tus","adjective","Present or found everywhere.","Smartphones have become ubiquitous in modern life."],["sagacious","suh-GAY-shus","adjective","Having sound judgment and wisdom.","The sagacious elder gave advice that stood the test of time."],["obfuscate","OB-fus-kayt","verb","To make something unclear or hard to understand.","Do not obfuscate the truth with unnecessary jargon."],["ineffable","in-EF-uh-bul","adjective","Too great to be expressed in words.","They felt an ineffable joy at the birth of the child."],["perfunctory","per-FUNK-tuh-ree","adjective","Done with little effort or genuine interest.","He gave a perfunctory nod and left the room."],["ostentatious","os-ten-TAY-shus","adjective","Designed to impress; showy.","The ostentatious mansion was visible from miles away."],["tenacious","tuh-NAY-shus","adjective","Holding firmly on; persistent.","Her tenacious spirit carried her through the hardest year."],["lucid","LOO-sid","adjective","Clear and easy to understand; thinking clearly.","The teacher gave a lucid explanation of the problem."],["juxtapose","JUK-stuh-pohz","verb","To place side by side to compare or contrast.","The exhibit juxtaposes old photographs with new ones."],["equivocal","ih-KWIV-uh-kul","adjective","Open to more than one meaning; deliberately vague.","His equivocal answer left everyone confused."],["benevolent","buh-NEV-uh-lent","adjective","Kind, well-meaning and generous.","A benevolent donor funded the new library."],["resplendent","rih-SPLEN-dent","adjective","Dazzling in brightness or splendour.","The bride looked resplendent in gold."],["serendipity","ser-un-DIP-ih-tee","noun","The happy chance of finding something good without looking for it.","It was pure serendipity that we met on that train."],["inexorable","in-EK-ser-uh-bul","adjective","Impossible to stop or change.","The inexorable tide crept up the sand."],["quixotic","kwik-SOT-ik","adjective","Extremely idealistic and not realistic.","Her quixotic dream was to plant a million trees."],["pernicious","per-NISH-us","adjective","Harmful in a gradual, subtle way.","Gossip can be a pernicious habit."],["laconic","luh-KON-ik","adjective","Using very few words.","His laconic reply said everything in three words."],["ebullient","ih-BUL-yunt","adjective","Cheerful and full of energy.","She was ebullient after hearing the good news."],["munificent","myoo-NIF-ih-sent","adjective","Very generous.","A munificent gift saved the little school."],["sanguine","SANG-gwin","adjective","Optimistic, especially in a difficult situation.","He stayed sanguine despite the delays."],["indefatigable","in-dih-FAT-ih-guh-bul","adjective","Never tiring; persistent.","The indefatigable nurse worked through the night."],["ameliorate","uh-MEEL-yuh-rayt","verb","To make something bad better.","Prayer helped ameliorate her anxiety."],["pellucid","puh-LOO-sid","adjective","Translucently clear.","They swam in the pellucid water of the spring."],["sonorous","SON-er-us","adjective","Deep, full and rich in sound.","The sonorous bell called everyone to worship."]];
+const KEY="lumen.v1";let S={mem:{},learned:{},sent:{},entries:{},tasks:{},remind:"20:00",pick:null,wIdx:null,dismissed:""};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
+let READY=false,USER=null,QT=0,PE=0;try{PE=+localStorage.getItem("lumen.pe")||0}catch(e){}
+const saveLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const save=()=>{if(READY&&USER)S._t=Date.now();saveLocal();if(READY&&USER)queuePush()};
+const BASEV=VERSES.length,BASEW=WORDS.length;
+(S.aiV||[]).forEach(x=>VERSES.push(x));(S.aiW||[]).forEach(x=>WORDS.push(x));
+const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const dkey=d=>d.toLocaleDateString("en-CA");let TODAY=dkey(new Date());
+const dayN=Math.floor((Date.now()-new Date().getTimezoneOffset()*60000)/864e5);
+function dailyPick(kind,n){const k="pick"+kind,p=S[k];if(p&&p.d===TODAY&&p.i<n)return p.i;const seen=new Set(S["seen"+kind]||[]);if(seen.size>=n)seen.clear();
+ const pool=[...Array(n).keys()].filter(i=>!seen.has(i)),i=pool[Math.floor(Math.random()*pool.length)];seen.add(i);S["seen"+kind]=[...seen];S[k]={d:TODAY,i};save();return i}
+const BIBLE_URL="kjv.json",HASBIB=!!(BIBLE_URL||window.KJV_GZ),LEX_URL="words.json",HASLEX=!!(LEX_URL||window.LEX_GZ);
+const vIdx=()=>{const p=S.pickv;if(p&&p.d===TODAY&&p.i<VERSES.length)return p.i;return HASBIB?0:dailyPick("v",VERSES.length)},wDaily=()=>{const p=S.pickw;if(p&&p.d===TODAY&&p.i<WORDS.length)return p.i;return HASLEX?0:dailyPick("w",WORDS.length)};
+const hit=()=>{S.act=S.act||{};S.act[TODAY]=(S.act[TODAY]||0)+1;save()},once=k=>{if(S[k]!==TODAY){S[k]=TODAY;hit()}};
+const toast=m=>{const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("show"),2600)};
+let tab="today",lvl=1,vi=vIdx(),wi=wDaily(),shown={},tried=null,first=true;
+const hr=new Date().getHours();
+const SKY=hr<5?["#141c4a","255,230,170"]:hr<9?["#6b3a7a","255,190,150"]:hr<17?["#2a4fa8","255,224,150"]:hr<20?["#7a3560","255,170,120"]:["#1b2760","190,205,255"];
+document.documentElement.style.setProperty("--sky1",SKY[0]);document.documentElement.style.setProperty("--ray",'"'+SKY[1]+'"');
+$("#date").textContent=new Date().toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"});
+
+// ---------- living sky: real sun, real moon, real clock ----------
+const cv=$("#fx"),cx=cv.getContext("2d"),RM=matchMedia("(prefers-reduced-motion:reduce)").matches,MOB=matchMedia("(hover:none)").matches,DPR=Math.min(devicePixelRatio||1,MOB?1.5:2);
+let W,H,ST=[],CL=[],P=[],t=0,sh=null,px=0,py=0,tx=0,ty=0,LW=0,last=0,preview=null,pv=-1,GEO=null,FN=0,TC=document.querySelector('meta[name="theme-color"]');
+try{GEO=JSON.parse(localStorage.getItem("lumen.geo")||"null")}catch(e){}
+const LAT=()=>GEO?GEO.lat:7.4,LON=()=>GEO?GEO.lon:3.9;
+try{navigator.geolocation&&navigator.geolocation.getCurrentPosition(q=>{GEO={lat:q.coords.latitude,lon:q.coords.longitude};try{localStorage.setItem("lumen.geo",JSON.stringify(GEO))}catch(e){}hdr()},()=>{},{timeout:8000,maximumAge:2592e6})}catch(e){}
+function sunDay(now){const R=Math.PI/180,lat=LAT()*R,lon=LON(),J=now/864e5+2440587.5;let best=null;
+ for(let k=-1;k<=1;k++){const n=Math.ceil(J-2451545+.0008)+k,Js=n-lon/360,M=((357.5291+.98560028*Js)%360)*R,C=(1.9148*Math.sin(M)+.02*Math.sin(2*M)+.0003*Math.sin(3*M))*R,l=M+C+Math.PI+102.9372*R;
+  const Jt=2451545+Js+.0053*Math.sin(M)-.0069*Math.sin(2*l),sd=Math.sin(l)*Math.sin(23.4397*R),cd=Math.cos(Math.asin(sd));
+  const co=(Math.sin(-.833*R)-Math.sin(lat)*sd)/(Math.cos(lat)*cd),w=Math.acos(Math.max(-1,Math.min(1,co)))/(2*Math.PI),tr=(Jt-2440587.5)*864e5,o={rise:tr-w*864e5,set:tr+w*864e5,tr};
+  if(!best||Math.abs(now-tr)<Math.abs(now-best.tr))best=o}return best}
+const moonPh=n=>{const q=((n/864e5+2440587.5-2451550.1)/29.530588853)%1;return q<0?q+1:q};
+const PHS={night:{c:["#000000","#04050c","#0d0f20"],st:1,cl:.06,sun:0,mo:1},dusk:{c:["#241f55","#d94a85","#ffb27a"],st:.35,cl:.45,sun:1,mo:.3},morning:{c:["#6f93e6","#f7b6cf","#ffe6d2"],st:.08,cl:.7,sun:1,mo:0},day:{c:["#2f7cf5","#76b4ff","#d6edff"],st:0,cl:.72,sun:1,mo:0}};
+const hx=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),mix=(a,b,f)=>a+(b-a)*f;
+function blend(a,b,f){const o={c:a.c.map((x,i)=>{const p=hx(x),q=hx(b.c[i]);return "rgb("+p.map((v,j)=>Math.round(mix(v,q[j],f))).join(",")+")"})};["st","cl","sun","mo"].forEach(k=>o[k]=mix(a[k],b[k],f));return o}
+function skyNow(){const now=preview!=null?preview:Date.now(),d=sunDay(now),m=6e4,K=[[d.rise-45*m,"night"],[d.rise,"morning"],[d.rise+120*m,"day"],[d.set-120*m,"day"],[d.set,"dusk"],[d.set+45*m,"night"]];
+ let a="night",b="night",f=0;if(now>=K[0][0]&&now<K[5][0])for(let i=0;i<5;i++)if(now>=K[i][0]&&now<K[i+1][0]){a=K[i][1];b=K[i+1][1];f=(now-K[i][0])/(K[i+1][0]-K[i][0]);break}
+ return{p:blend(PHS[a],PHS[b],f),d,now,name:f<.5?a:b}}
+function hdr(){const d=sunDay(Date.now()),f=x=>new Date(x).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}),e=$("#date");
+ e.innerHTML=new Date().toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"})+`<br><small style="opacity:.85" title="Sunrise and sunset where you are">↑ ${f(d.rise)} · ↓ ${f(d.set)}</small>`;e.style.textAlign="right"}
+function mkCloud(s){const c=document.createElement("canvas");c.width=270*s;c.height=120*s;const g=c.getContext("2d");g.fillStyle="#fff";g.shadowColor="#fff";g.shadowBlur=14*s;
+ [[45,70,30],[90,54,38],[140,62,34],[185,70,26],[115,78,32]].forEach(a=>{g.beginPath();g.arc(a[0]*s,a[1]*s,a[2]*s,0,6.3);g.fill()});return c}
+function size(){W=cv.clientWidth||innerWidth;H=cv.clientHeight||innerHeight;cv.width=W*DPR;cv.height=H*DPR;cx.setTransform(DPR,0,0,DPR,0,0);if(W===LW)return;LW=W;
+ ST=Array.from({length:MOB?110:170},()=>({x:Math.random()*W,y:Math.random()*H*.9,r:Math.random()*1.3+.3,p:Math.random()*6}));
+ CL=Array.from({length:MOB?5:7},()=>{const s=.6+Math.random()*.9;return{c:mkCloud(s),x:Math.random()*W,y:H*(.04+Math.random()*.5),sp:.1+s*.18,d:s}})}
+addEventListener("resize",size);size();
+addEventListener("pointermove",e=>{tx=e.clientX/W-.5;ty=e.clientY/H-.5});
+addEventListener("deviceorientation",e=>{if(e.gamma!=null){tx=Math.max(-.5,Math.min(.5,e.gamma/60));ty=Math.max(-.5,Math.min(.5,(e.beta-40)/90))}});
+addEventListener("pointerdown",e=>{const g=e.target;if(g===document.body||g.id==="view"||g.classList.contains("wrap"))burst(e.clientX,e.clientY)});
+function burst(x,y){if(RM)return;for(let i=0;i<40;i++){const a=Math.random()*6.28,v=Math.random()*5+2;P.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-2,l:1,c:Math.random()<.5?"255,255,255":"255,110,175"})}}
+function drawMoon(x,y,r,ph,al){cx.save();cx.globalAlpha=al;cx.translate(x,y);const k=(1-Math.cos(2*Math.PI*ph))/2,gl=cx.createRadialGradient(0,0,r*.6,0,0,r*5);
+ gl.addColorStop(0,`rgba(255,255,255,${.12+.3*k})`);gl.addColorStop(1,"rgba(255,255,255,0)");cx.fillStyle=gl;cx.fillRect(-r*5,-r*5,r*10,r*10);
+ cx.fillStyle="#222636";cx.beginPath();cx.arc(0,0,r,0,6.3);cx.fill();
+ const wax=ph<.5,c=Math.cos(2*Math.PI*ph),g=cx.createRadialGradient(-r*.2,-r*.2,r*.1,0,0,r);g.addColorStop(0,"#fff");g.addColorStop(1,"#cfd3df");cx.fillStyle=g;
+ cx.beginPath();cx.arc(0,0,r,-Math.PI/2,Math.PI/2,!wax);cx.ellipse(0,0,Math.max(.01,r*Math.abs(c)),r,0,Math.PI/2,-Math.PI/2,wax?c>0:c<0);cx.fill();cx.restore()}
+function frame(ts){if(ts&&MOB&&ts-last<30){requestAnimationFrame(frame);return}last=ts||0;t+=MOB?.032:.016;px+=(tx-px)*.05;py+=(ty-py)*.05;
+ const K=skyNow(),p=K.p,d=K.d,now=K.now,h=document.documentElement;
+ if(!(FN++%20)){const r=h.style;r.setProperty("--s0",p.c[0]);r.setProperty("--s1",p.c[1]);r.setProperty("--s2",p.c[2]);if(TC)TC.content=p.c[0]}
+ if(h.dataset.ph!==K.name){h.dataset.ph=K.name;$("#skyb").textContent=p.mo>.5?"☾":"☀"}
+ const g=cx.createLinearGradient(0,0,0,H);p.c.forEach((c,i)=>g.addColorStop(i/2,c));cx.fillStyle=g;cx.fillRect(0,0,W,H);
+ if(p.st>.01)ST.forEach(m=>{cx.fillStyle=`rgba(255,255,255,${p.st*(.2+.75*Math.abs(Math.sin(t*1.2+m.p)))})`;cx.beginPath();cx.arc(m.x+px*10*m.r,m.y+py*6*m.r,m.r,0,6.3);cx.fill()});
+ if(p.sun>.02){const pr=Math.max(-.12,Math.min(1.12,(now-d.rise)/(d.set-d.rise))),sx=W*(.1+.8*pr)-px*30,sy=H*(.68-.55*Math.sin(Math.PI*pr))-py*20,low=1-Math.max(0,Math.sin(Math.PI*pr));
+  cx.globalAlpha=p.sun;const gl=cx.createRadialGradient(sx,sy,0,sx,sy,300);gl.addColorStop(0,"rgba(255,252,235,.95)");gl.addColorStop(.12,`rgba(255,${Math.round(236-50*low)},${Math.round(190-60*low)},.6)`);gl.addColorStop(1,"rgba(255,190,160,0)");
+  cx.fillStyle=gl;cx.fillRect(sx-300,sy-300,600,600);
+  cx.save();cx.translate(sx,sy);cx.rotate(t*.05);cx.fillStyle="rgba(255,255,255,.07)";for(let i=0;i<10;i++){cx.rotate(.628);cx.beginPath();cx.moveTo(0,0);cx.lineTo(900,-60);cx.lineTo(900,60);cx.fill()}cx.restore();
+  cx.fillStyle=`rgb(255,${Math.round(253-50*low)},${Math.round(242-100*low)})`;cx.beginPath();cx.arc(sx,sy,40+14*low,0,6.3);cx.fill();cx.globalAlpha=1}
+ if(p.mo>.02){const nl=864e5-(d.set-d.rise);let f=now>d.set?(now-d.set)/nl:now<d.rise?(now+864e5-d.set)/nl:.5;f=Math.max(0,Math.min(1,f));drawMoon(W*(.12+.76*f)-px*20,H*(.46-.34*Math.sin(Math.PI*f))-py*14,36,moonPh(now),p.mo)}
+ CL.forEach(c=>{c.x+=c.sp;if(c.x>W+20)c.x=-300;cx.globalAlpha=p.cl;cx.drawImage(c.c,c.x+px*40*c.d,c.y+py*20*c.d)});cx.globalAlpha=1;
+ if(p.mo>.8&&!sh&&!RM&&Math.random()<.005)sh={x:Math.random()*W*.8,y:Math.random()*H*.3,l:1};
+ if(sh){cx.strokeStyle=`rgba(255,255,255,${sh.l})`;cx.lineWidth=1.5;cx.beginPath();cx.moveTo(sh.x,sh.y);cx.lineTo(sh.x-70,sh.y-35);cx.stroke();sh.x+=9;sh.y+=4.5;sh.l-=.022;if(sh.l<=0)sh=null}
+ P=P.filter(q=>q.l>0);P.forEach(q=>{q.x+=q.vx;q.y+=q.vy;q.vy+=.14;q.l-=.018;cx.fillStyle=`rgba(${q.c},${q.l})`;cx.beginPath();cx.arc(q.x,q.y,2.2*q.l+.6,0,6.3);cx.fill()});
+ if(!RM||P.length)requestAnimationFrame(frame)}
+frame();
+$("#skyb").onclick=()=>{if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission&&!window.tiltAsked){window.tiltAsked=1;DeviceOrientationEvent.requestPermission().catch(()=>{})}
+ const d=sunDay(Date.now()),m=6e4,L=[["dawn",d.rise+15*m],["midday",d.tr],["sunset",d.set-8*m],["night",d.tr+600*m]];pv=(pv+1)%5;
+ if(pv===4){preview=null;toast("Back to the live sky")}else{preview=L[pv][1];toast("Previewing "+L[pv][0]+" · tap again")}if(RM)frame()};
+const burstAt=el=>{const r=el.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2);if(RM)frame()};
+
+// ---------- helpers ----------
+let spkT;function speak(txt,rate=.9,bars){if(!window.speechSynthesis){toast("Speech isn’t supported in this browser.");return null}
+ speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt);u.lang="en-US";u.rate=rate;
+ const b=bars&&$(".bars");if(b){b.classList.add("on");clearTimeout(spkT);spkT=setTimeout(()=>b.classList.remove("on"),700+txt.length*140/rate);u.onend=()=>b.classList.remove("on")}
+ const vs=speechSynthesis.getVoices(),vo=vs.find(x=>/^en[-_](US|GB|NG)/i.test(x.lang))||vs.find(x=>/^en/i.test(x.lang));if(vo)u.voice=vo;setTimeout(()=>{try{speechSynthesis.resume()}catch(e){}speechSynthesis.speak(u)},60);return u}
+function sing(txt,root){const els=[...root.querySelectorAll(".w")],st=[];let p=0;txt.split(" ").forEach(w=>{st.push(p);p+=w.length+1});
+ els.forEach(e=>e.classList.remove("lit"));let got=0;const u=speak(txt,.85);if(!u)return;
+ u.onboundary=e=>{got=1;const k=st.findIndex((s,i)=>e.charIndex>=s&&(st[i+1]===undefined||e.charIndex<st[i+1]));els.forEach((x,i)=>x.classList.toggle("lit",i<=k))};
+ u.onend=()=>els.forEach(x=>x.classList.remove("lit"));
+ setTimeout(()=>{if(!got)els.forEach((x,i)=>setTimeout(()=>x.classList.add("lit"),i*430))},900);}
+function syllables(){const s=[...$$(".syl span")];speak(WORDS[wi][0],.45,1);s.forEach((x,i)=>{setTimeout(()=>{s.forEach(y=>y.classList.remove("lit"));x.classList.add("lit")},i*650);});setTimeout(()=>s.forEach(y=>y.classList.remove("lit")),s.length*650)}
+const wspans=(txt,anim)=>txt.split(" ").map((w,i)=>`<span class="w"${anim?` style="animation-delay:${i*65}ms"`:""}>${esc(w)}</span>`).join(" ");
+const norm=s=>s.toLowerCase().replace(/[^a-z' ]/g," ").split(/\s+/).filter(Boolean);
+const entry=()=>S.entries[TODAY]||(S.entries[TODAY]={text:"",mood:""}),tasks=()=>S.tasks[TODAY]||(S.tasks[TODAY]=[]);
+const lvlOf=k=>{const a=(S.act&&S.act[k])||0,e=S.entries[k],j=e&&e.text&&e.text.trim()?1:0,n=a||j;return n>=5?4:n>=3?3:n>=2?2:n>=1?1:0};
+function streak(){let n=0,d=new Date();for(;;){if(lvlOf(dkey(d)))n++;else if(n||dkey(d)!==TODAY)break;d.setDate(d.getDate()-1)}return n}
+function best(){let b=0,c=0,d=new Date();d.setDate(d.getDate()-365);for(let i=0;i<=365;i++){if(lvlOf(dkey(d)))b=Math.max(b,++c);else c=0;d.setDate(d.getDate()+1)}return b}
+function heat(){const WK=18,td=new Date(),st=new Date();st.setDate(td.getDate()-(WK-1)*7-td.getDay());let c="",ml="",pm=-1;
+ for(let i=0;i<WK*7;i++){const d=new Date(st);d.setDate(st.getDate()+i);const k=dkey(d),n=lvlOf(k),a=(S.act&&S.act[k])||(n?1:0);
+  if(i%7===0){const m=d.getMonth();ml+=`<span>${m!==pm?d.toLocaleDateString(undefined,{month:"short"}):""}</span>`;pm=m}
+  c+=k>TODAY?`<i class="f"></i>`:`<i class="l${n}${k===TODAY?" td":""}" data-h="${d.toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"})}: ${a?a+(a>1?" things done":" thing done"):"nothing logged"}"></i>`}
+ return `<div class="hm" style="--wk:${WK}">${ml}</div><div class="heat" style="--wk:${WK}">${c}</div>`}
+const ring=(v,m,l,c)=>{const C=2*Math.PI*34;return `<div class="ring"><svg width="86" height="86" viewBox="0 0 86 86"><circle cx="43" cy="43" r="34" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="5"/><circle cx="43" cy="43" r="34" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-Math.min(v/m,1))}" transform="rotate(-90 43 43)" style="filter:drop-shadow(0 0 5px ${c})"/><text x="43" y="50" text-anchor="middle" class="b"><tspan style="font:600 22px Inter,sans-serif;fill:#f5f5fc">${v}</tspan></text></svg>${l}</div>`};
+const taskList=()=>tasks().map((x,i)=>`<div class="task ${x.d?"d":""}"><input type="checkbox" data-k="${i}" ${x.d?"checked":""} aria-label="Done"><span>${esc(x.t)}</span><button class="x" data-x="${i}" aria-label="Remove">×</button></div>`).join("");
+const taskAdd=()=>`<div class="add"><input type="text" id="nt" placeholder="Add something to accomplish…"><button class="btn gold" id="at">Add</button></div>`;
+
+// ---------- views ----------
+const ICON={today:'<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',verse:'<path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2zM4 19a2 2 0 012-2h13"/>',words:'<path d="M5 19L12 4l7 15M8 14h8"/>',journal:'<path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/>'};
+const TABS=[["today","Today"],["verse","Verse"],["words","Words"],["journal","Journal"]];
+let jMode="list",jKey=TODAY,jq="";
+const ent=k=>S.entries[k]||(S.entries[k]={title:"",text:"",mood:""});
+const ttl=e=>e.title||(e.text||"").trim().split(/\s+/).slice(0,4).join(" ")||"Untitled";
+const syl=w=>w[1].split("-").map(x=>`<span class="${x===x.toUpperCase()?"st":""}">${esc(x)}</span>`).join("");
+function nav(){$("#nav").innerHTML=TABS.map(([k,n])=>`<button class="${k===tab?"on":""}" data-t="${k}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>${n}</button>`).join("");$$("#nav button").forEach(b=>b.onclick=()=>go(b.dataset.t))}
+function go(k){tab=k;shown={};tried=null;if(k==="journal")jMode="list";window.speechSynthesis&&speechSynthesis.cancel();LIVE&&LIVE.stop&&LIVE.stop();nav();render();scrollTo({top:0,behavior:"smooth"})}
+function render(){const v=$("#view");v.style.animation="none";v.offsetWidth;v.style.animation="";({today,verse,words,journal})[tab](v);first=false;bind()}
+
+function today(v){const [ref,txt]=VERSES[vIdx()],w=WORDS[wDaily()],ts=tasks(),need=!(entry().text||"").trim(),yk=(()=>{const q=new Date();q.setDate(q.getDate()-1);return dkey(q)})(),ye=S.entries[yk],yPanel=ye&&(ye.text||"").trim()?`<section class="panel"><div class="meta">Yesterday’s page · kept safe</div><strong style="display:block;margin-top:4px">${esc(ttl(ye))}</strong><p class="lbl" style="margin:4px 0 0;text-shadow:none">${esc(ye.text.trim().slice(0,140))}${ye.text.trim().length>140?"…":""}</p><div class="row"><button class="btn" data-e="${yk}">Read yesterday</button></div></section>`:"";
+ v.innerHTML=`<h1 class="h1">${hr<12?"Good morning.":hr<18?"Good afternoon.":"Good evening."}<br><span class="grad">${hr>=19||hr<5?"Here’s tonight’s light.":"Here’s today’s light."}</span></h1><p class="sub">A fresh verse and word, picked at random just for today.</p>
+ ${need&&new Date().toTimeString().slice(0,5)>=S.remind&&S.dismissed!==TODAY?`<div class="banner"><div><b>Time to log your day</b><div class="lbl">A few lines is all it takes.</div></div><div style="display:flex;gap:8px"><button class="btn pri" id="wr">Write</button><button class="btn" id="snooze">Later</button></div></div>`:""}
+ <section class="panel"><div class="meta">${esc(ref)}</div><p class="verse ${first?"anim":""}" id="vs">${wspans(txt,first)}</p><div class="row"><button class="btn pri" data-go="verse">Memorize</button><button class="btn" id="say">♪ Listen</button><button class="btn" id="shuf">Another verse</button></div></section>
  ${yPanel}<section class="panel"><div class="top"><div><div class="big">${streak()}</div><div class="lbl">day streak</div></div><div><div class="big s">${best()}</div><div class="lbl">longest streak</div></div></div>${heat()}<div class="legend">Less <i></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i> More</div></section>
- <section class="panel stats">${ring(Object.keys(S.mem).length, Math.ceil((Object.keys(S.mem).length + 1) / 10) * 10, "verses learned", "#ffffff")}${ring(Object.keys(S.learned).length, WORDS.length, "words mastered", "#ff5fa2")}</section>
+ <section class="panel stats">${ring(Object.keys(S.mem).length,Math.ceil((Object.keys(S.mem).length+1)/10)*10,"verses learned","#ffffff")}${ring(Object.keys(S.learned).length,WORDS.length,"words mastered","#ff5fa2")}</section>
  <section class="panel"><div class="meta">Word of the day</div><div class="word">${w[0]}</div><div class="syl">${syl(w)}</div><p style="margin:0">${w[3]}</p><div class="row"><button class="btn pri" data-word="${wDaily()}">Practice it</button><button class="btn" id="sayw">♪ Hear it</button><button class="btn" id="shufw">Another word</button></div></section>
- <h3 class="sec">Today’s to-do</h3><section class="panel"><div class="lbl">${ts.length ? ts.filter(x => !x.d).length + " still open" : "Nothing planned yet."}</div>${taskList()}${taskAdd()}</section>`
-    }
-    function verse(v) {
-      noteRecent(vi); const [ref, txt] = VERSES[vi], ws = txt.split(" "), done = !!S.mem[vi]; let body;
-      if (tried) body = ws.map((w, i) => `<span class="${tried.ok[i] ? "hit" : "miss"}">${esc(w)}</span>`).join(" ");
-      else body = ws.map((w, i) => {
-        const sc = ((i + 1) * 2654435761 % 1000) / 1000, th = lvl === 1 ? .35 : lvl === 2 ? .7 : 2;
-        return lvl > 0 && lvl < 3 && sc < th && w.length > 2 && !shown[i] ? `<button class="blank" data-r="${i}" style="width:${w.length * .6}em" aria-label="Reveal word"></button>` : `<span class="w">${esc(w)}</span>`
-      }).join(" ");
-      v.innerHTML = `<h1 class="h1 sm">Hide it in<br><span class="grad">your heart.</span></h1>
- <section class="panel"><div class="meta">${esc(ref)} · ${done ? "Memorized ✓" : "Learning"}</div>
- <div class="seg">${["Read", "Fill blanks", "Hard", "Recite"].map((n, i) => `<button data-l="${i}" class="${i === lvl ? "on" : ""}">${n}</button>`).join("")}</div>
- ${lvl === 3 && !tried ? `<p class="lbl">Write the verse from memory.</p><textarea id="rec" rows="5" placeholder="Start typing…"></textarea>` : `<p class="verse" id="vs">${body}</p>`}
- ${tried ? `<p class="lbl">You recalled ${tried.n} of ${ws.length} words (${Math.round(tried.n / ws.length * 100)}%). ${tried.n === ws.length ? "Word perfect!" : "Pink words need another look."}</p>` : ""}
- <div class="row">${lvl === 3 && !tried ? `<button class="btn pri" id="chk">Check</button>` : ""}${tried ? `<button class="btn pri" id="retry">Try again</button>` : ""}<button class="btn" id="sayv">♪ Listen</button><button class="btn ${done ? "" : "pri"}" id="mem">${done ? "Unmark memorized" : "Mark as memorized"}</button></div></section>
- <h3 class="sec">Discover with AI</h3><div class="add"><input type="text" id="vtheme" placeholder="Theme (optional): courage, peace…"><button class="btn pri" id="vai">✦ AI verse</button></div><p class="lbl" style="margin-top:8px">AI can slip on a word or two, so check new verses against your Bible.</p><h3 class="sec">Browse the whole Bible</h3><section class="panel">${HASBIB ? `<div class="meta">King James Version · all 66 books · pick any passage</div><div class="bgrid"><select id="bk" aria-label="Book"></select><select id="bc" aria-label="Chapter"></select><select id="bv1" aria-label="From verse"></select><select id="bv2" aria-label="To verse"></select></div><div class="row"><button class="btn pri" id="bgo">Practise this passage</button><button class="btn" id="rnd">Random verse</button></div>` : `<div class="lbl" style="text-shadow:none">The full Bible isn’t loaded in this copy.</div><div class="row"><button class="btn" id="rnd">Surprise me</button></div>`}</section>
- <h3 class="sec">Your verses</h3><div class="chips">${vchips()}</div>`
-    }
+ <h3 class="sec">Today’s to-do</h3><section class="panel"><div class="lbl">${ts.length?ts.filter(x=>!x.d).length+" still open":"Nothing planned yet."}</div>${taskList()}${taskAdd()}</section>`}
+function verse(v){noteRecent(vi);const [ref,txt]=VERSES[vi],ws=txt.split(" "),done=!!S.mem[vi];let body;
+ if(tried)body=ws.map((w,i)=>`<span class="${tried.ok[i]?"hit":"miss"}">${esc(w)}</span>`).join(" ");
+ else body=ws.map((w,i)=>{const sc=((i+1)*2654435761%1000)/1000,th=lvl===1?.35:lvl===2?.7:2;
+  return lvl>0&&lvl<3&&sc<th&&w.length>2&&!shown[i]?`<button class="blank" data-r="${i}" style="width:${w.length*.6}em" aria-label="Reveal word"></button>`:`<span class="w">${esc(w)}</span>`}).join(" ");
+ v.innerHTML=`<h1 class="h1 sm">Hide it in<br><span class="grad">your heart.</span></h1>
+ <section class="panel"><div class="meta">${esc(ref)} · ${done?"Memorized ✓":"Learning"}</div>
+ <div class="seg">${["Read","Fill blanks","Hard","Recite"].map((n,i)=>`<button data-l="${i}" class="${i===lvl?"on":""}">${n}</button>`).join("")}</div>
+ ${lvl===3&&!tried?`<p class="lbl">Write the verse from memory.</p><textarea id="rec" rows="5" placeholder="Start typing…"></textarea>`:`<p class="verse" id="vs">${body}</p>`}
+ ${tried?`<p class="lbl">You recalled ${tried.n} of ${ws.length} words (${Math.round(tried.n/ws.length*100)}%). ${tried.n===ws.length?"Word perfect!":"Pink words need another look."}</p>`:""}
+ <div class="row">${lvl===3&&!tried?`<button class="btn pri" id="chk">Check</button>`:""}${tried?`<button class="btn pri" id="retry">Try again</button>`:""}<button class="btn" id="sayv">♪ Listen</button><button class="btn ${done?"":"pri"}" id="mem">${done?"Unmark memorized":"Mark as memorized"}</button></div></section>
+ <h3 class="sec">Discover with AI</h3><div class="add"><input type="text" id="vtheme" placeholder="Theme (optional): courage, peace…"><button class="btn pri" id="vai">✦ AI verse</button></div><p class="lbl" style="margin-top:8px">AI can slip on a word or two, so check new verses against your Bible.</p><h3 class="sec">Browse the whole Bible</h3><section class="panel">${HASBIB?`<div class="meta">King James Version · all 66 books · pick any passage</div><div class="bgrid"><select id="bk" aria-label="Book"></select><select id="bc" aria-label="Chapter"></select><select id="bv1" aria-label="From verse"></select><select id="bv2" aria-label="To verse"></select></div><div class="row"><button class="btn pri" id="bgo">Practise this passage</button><button class="btn" id="rnd">Random verse</button></div>`:`<div class="lbl" style="text-shadow:none">The full Bible isn’t loaded in this copy.</div><div class="row"><button class="btn" id="rnd">Surprise me</button></div>`}</section>
+ <h3 class="sec">Your verses</h3><div class="chips">${vchips()}</div>`}
 
-    function words(v) {
-      const w = WORDS[wi], sent = S.sent[wi] || "", lr = !!S.learned[wi];
-      v.innerHTML = `<h1 class="h1 sm">Learn it.<br><span class="grad">Say it well.</span></h1>
- <section class="panel"><div class="meta">${w[2]} · ${lr ? "Mastered ✓" : "Learning"}</div><div class="word">${w[0]}</div><div class="syl">${syl(w)}</div><div class="bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+function words(v){noteRecentW(wi);const w=WORDS[wi],sent=S.sent[wi]||"",lr=!!S.learned[wi];
+ v.innerHTML=`<h1 class="h1 sm">Learn it.<br><span class="grad">Say it well.</span></h1>
+ <section class="panel"><div class="meta">${w[2]} · ${lr?"Mastered ✓":"Learning"}</div><div class="word">${w[0]}</div><div class="syl">${syl(w)}</div><div class="bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
  <p style="margin:6px 0">${w[3]}</p><p class="ex">“${w[4]}”</p>
  <div class="row"><button class="btn pri" id="hear">♪ Hear it</button><button class="btn" id="slow">Syllables</button></div></section>
  <section class="panel"><div class="meta">Speaking practice</div><h3 style="font:600 1.05rem var(--sans);margin:6px 0 2px">Say the word</h3><p class="lbl" style="margin:0 0 12px;text-shadow:none">Listen first, tap the mic, then say “${w[0]}”. Three good tries lock it in.</p>
- <div style="display:flex;align-items:center;gap:16px"><button class="mic" id="mic" aria-label="Tap to speak"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button><div><div class="dots">${[0, 1, 2].map(i => `<i class="${i < ((S.say && S.say[wi]) || 0) ? "on" : ""}"></i>`).join("")}</div><div class="lbl" id="fbw" style="text-shadow:none">Tap the mic to start.</div></div></div>
- <h3 style="font:600 1.05rem var(--sans);margin:22px 0 2px">Read it aloud</h3><div class="meta">${S.sent[wi] ? "Your sentence" : "Example sentence"}</div><p class="verse" style="font-size:1.1rem;margin:6px 0" id="sentTxt">${sentTarget().split(/\s+/).map(x => `<span>${esc(x)}</span>`).join(" ")}</p>
+ <div style="display:flex;align-items:center;gap:16px"><button class="mic" id="mic" aria-label="Tap to speak"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button><div><div class="dots">${[0,1,2].map(i=>`<i class="${i<((S.say&&S.say[wi])||0)?"on":""}"></i>`).join("")}</div><div class="lbl" id="fbw" style="text-shadow:none">Tap the mic to start.</div></div></div>
+ <h3 style="font:600 1.05rem var(--sans);margin:22px 0 2px">Read it aloud</h3><div class="meta">${S.sent[wi]?"Your sentence":"Example sentence"}</div><p class="verse" style="font-size:1.1rem;margin:6px 0" id="sentTxt">${sentTarget().split(/\s+/).map(x=>`<span>${esc(x)}</span>`).join(" ")}</p>
  <div class="row" style="margin-top:8px"><button class="btn" id="mic2">● Read it aloud</button></div><div class="lbl" id="fbs" style="text-shadow:none;margin-top:8px"></div></section>
  <h3 class="sec">Discover with AI</h3><div class="add"><input type="text" id="wtheme" placeholder="Theme (optional): courage, nature…"><button class="btn pri" id="wai">✦ AI word</button></div><h3 class="sec">Use it in a sentence</h3><textarea id="sen" rows="3" placeholder="Today I…">${esc(sent)}</textarea>
- <div class="row"><button class="btn pri" id="ssave">Save sentence</button><button class="btn ${lr ? "" : "pri"}" id="learn">${lr ? "Unmark mastered" : "I’ve mastered it"}</button></div>
- <div class="row"><button class="btn" id="wrnd">Surprise me with a word</button></div><h3 class="sec">All words</h3><div class="chips">${WORDS.map((x, i) => `<button class="chip ${i === wi ? "on" : ""} ${S.learned[i] ? "done" : ""}" data-w="${i}">${x[0]}</button>`).join("")}</div>`
-    }
+ <div class="row"><button class="btn pri" id="ssave">Save sentence</button><button class="btn ${lr?"":"pri"}" id="learn">${lr?"Unmark mastered":"I’ve mastered it"}</button></div>
+ <div class="row"><button class="btn" id="wrnd">Surprise me with a word</button></div>${HASLEX?`<h3 class="sec">Find a word</h3><div class="add"><input type="text" id="wq" placeholder="Search ${LEX?LEX.length.toLocaleString():"thousands of"} hard words…" autocomplete="off" autocapitalize="off" spellcheck="false"></div><div class="chips" id="wres"></div>`:""}
+ <h3 class="sec">Your words</h3><div class="chips">${wchips()}</div>`}
 
-    function listHtml() {
-      const q = jq.toLowerCase(), keys = Object.keys(S.entries).filter(k => { const e = S.entries[k]; return (e.text || e.title) && (!q || (ttl(e) + " " + e.text).toLowerCase().includes(q)) }).sort().reverse(); let h = "", cur = "";
-      keys.forEach(k => {
-        const d = new Date(k + "T12:00"), m = d.toLocaleDateString(undefined, { month: "long", year: "numeric" }), e = S.entries[k]; if (m !== cur) { cur = m; h += `<h3 class="mo">${m}</h3>` }
-        h += `<button class="ent" data-e="${k}"><span class="dt"><small>${d.toLocaleDateString(undefined, { weekday: "short" })}</small><b>${d.getDate()}</b></span><span class="et"><strong>${esc(ttl(e))}</strong><span>${esc((e.text || "").trim())}</span></span></button>`
-      });
-      return h || `<p class="lbl" style="margin-top:20px">${jq ? "No entries match your search." : "No entries yet. Write your first one above."}</p>`
-    }
-    function journal(v) {
-      if (jMode === "edit") {
-        const e = ent(jKey), d = new Date(jKey + "T12:00"), MO = ["#8a8a93", "#c9c9d1", "#ffffff", "#ffb3d1", "#ff5fa2"];
-        v.innerHTML = `<button class="back" id="back">‹ Journal</button><div class="meta" style="margin:10px 2px 6px">${d.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })}</div>
-  <input type="text" id="jtitle" class="ttl" placeholder="Title" value="${esc(e.title || "")}"><textarea id="jt" class="body" placeholder="What happened today? What are you grateful for?">${esc(e.text)}</textarea><div class="lbl" id="sv">Saved on this device as you write.</div>
-  <h3 class="sec">How did it feel?</h3><div class="orbs">${["Heavy", "Low", "Calm", "Bright", "Radiant"].map((n, i) => `<button style="--c:${MO[i]}" data-m="${i}" class="${e.mood !== "" && e.mood == i ? "on" : ""}" title="${n}" aria-label="${n}"></button>`).join("")}</div>
-  <h3 class="sec">Find a word for this moment</h3><div class="lbl">Claude reads your entry and picks a word to fit. Your text is sent to Claude to do this.</div><div class="row"><button class="btn pri" id="aiPump">Pump me up</button><button class="btn" id="aiComfort">Comfort me</button><button class="btn" id="aiMatch">Match my mood</button></div><div id="aiOut">${jAI ? aiPanel(jAI) : ""}</div>`; return
-      }
-      const has = S.entries[TODAY] && (S.entries[TODAY].text || "").trim();
-      v.innerHTML = `<h1 class="h1 sm">Write it down.<br><span class="grad">Find it again.</span></h1><p class="sub">A fresh page every day. Every past page stays here.</p>
+function listHtml(){const q=jq.toLowerCase(),keys=Object.keys(S.entries).filter(k=>{const e=S.entries[k];return (e.text||e.title)&&(!q||(ttl(e)+" "+e.text).toLowerCase().includes(q))}).sort().reverse();let h="",cur="";
+ keys.forEach(k=>{const d=new Date(k+"T12:00"),m=d.toLocaleDateString(undefined,{month:"long",year:"numeric"}),e=S.entries[k];if(m!==cur){cur=m;h+=`<h3 class="mo">${m}</h3>`}
+  h+=`<button class="ent" data-e="${k}"><span class="dt"><small>${d.toLocaleDateString(undefined,{weekday:"short"})}</small><b>${d.getDate()}</b></span><span class="et"><strong>${esc(ttl(e))}</strong><span>${esc((e.text||"").trim())}</span></span></button>`});
+ return h||`<p class="lbl" style="margin-top:20px">${jq?"No entries match your search.":"No entries yet. Write your first one above."}</p>`}
+function journal(v){
+ if(jMode==="edit"){const e=ent(jKey),d=new Date(jKey+"T12:00"),MO=["#8a8a93","#c9c9d1","#ffffff","#ffb3d1","#ff5fa2"];
+  v.innerHTML=`<button class="back" id="back">‹ Journal</button><div class="meta" style="margin:10px 2px 6px">${d.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"})}</div>
+  <input type="text" id="jtitle" class="ttl" placeholder="Title" value="${esc(e.title||"")}"><textarea id="jt" class="body" placeholder="What happened today? What are you grateful for?">${esc(e.text)}</textarea><div class="lbl" id="sv">Saved on this device as you write.</div>
+  <h3 class="sec">How did it feel?</h3><div class="orbs">${["Heavy","Low","Calm","Bright","Radiant"].map((n,i)=>`<button style="--c:${MO[i]}" data-m="${i}" class="${e.mood!==""&&e.mood==i?"on":""}" title="${n}" aria-label="${n}"></button>`).join("")}</div>
+  <h3 class="sec">Find a word for this moment</h3><div class="lbl">Claude reads your entry and picks a word to fit. Your text is sent to Claude to do this.</div><div class="row"><button class="btn pri" id="aiPump">Pump me up</button><button class="btn" id="aiComfort">Comfort me</button><button class="btn" id="aiMatch">Match my mood</button></div><div id="aiOut">${jAI?aiPanel(jAI):""}</div>`;return}
+ const has=S.entries[TODAY]&&(S.entries[TODAY].text||"").trim();
+ v.innerHTML=`<h1 class="h1 sm">Write it down.<br><span class="grad">Find it again.</span></h1><p class="sub">A fresh page every day. Every past page stays here.</p>
  <label class="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="text" id="q" placeholder="Search your entries" value="${esc(jq)}"></label>
- <div class="row"><button class="btn pri" id="newe">${has ? "Open today’s page" : "+ Start today’s fresh page"}</button></div><div id="list">${listHtml()}</div>
- ${cloudPanel()}<h3 class="sec">Daily reminder</h3><section class="panel"><div class="lbl">JTrilight nudges you if today’s page is still empty.</div><div class="add"><input type="time" id="rt" value="${S.remind}" style="width:auto"><button class="btn" id="notif">Allow notifications</button></div></section>`
-    }
-    const bindEnts = () => $$("[data-e]").forEach(b => b.onclick = () => { if (tab !== "journal") go("journal"); jAI = null; jKey = b.dataset.e; jMode = "edit"; render(); scrollTo(0, 0) });
+ <div class="row"><button class="btn pri" id="newe">${has?"Open today’s page":"+ Start today’s fresh page"}</button></div><div id="list">${listHtml()}</div>
+ ${cloudPanel()}<h3 class="sec">Daily reminder</h3><section class="panel"><div class="lbl">JTrilight nudges you if today’s page is still empty.</div><div class="add"><input type="time" id="rt" value="${S.remind}" style="width:auto"><button class="btn" id="notif">Allow notifications</button></div></section>`}
+const bindEnts=()=>$$("[data-e]").forEach(b=>b.onclick=()=>{if(tab!=="journal")go("journal");jAI=null;jKey=b.dataset.e;jMode="edit";render();scrollTo(0,0)});
 
-    // ---------- AI (Claude via the page's built-in sample capability) ----------
-    let jAI = null, AIB = 0;
-    const BOOKS = "Genesis,Exodus,Leviticus,Numbers,Deuteronomy,Joshua,Judges,Ruth,1 Samuel,2 Samuel,1 Kings,2 Kings,1 Chronicles,2 Chronicles,Ezra,Nehemiah,Esther,Job,Psalms,Proverbs,Ecclesiastes,Song of Solomon,Isaiah,Jeremiah,Lamentations,Ezekiel,Daniel,Hosea,Joel,Amos,Obadiah,Jonah,Micah,Nahum,Habakkuk,Zephaniah,Haggai,Zechariah,Malachi,Matthew,Mark,Luke,John,Acts,Romans,1 Corinthians,2 Corinthians,Galatians,Ephesians,Philippians,Colossians,1 Thessalonians,2 Thessalonians,1 Timothy,2 Timothy,Titus,Philemon,Hebrews,James,1 Peter,2 Peter,1 John,2 John,3 John,Jude,Revelation".split(",");
-    const clean = x => String(x == null ? "" : x).replace(/[<>&"]/g, "").trim().slice(0, 220), cleanV = x => String(x == null ? "" : x).replace(/[<>&]/g, "").trim().slice(0, 500);
-    function addWord(a) {
-      const w = [clean(a[0]).toLowerCase(), clean(a[1]), clean(a[2]), clean(a[3]), clean(a[4])]; if (!w[0] || !w[3] || w[0].includes(" ")) return -1;
-      const ex = WORDS.findIndex(x => x[0] === w[0]); if (ex > -1) return ex; if (!w[1]) w[1] = w[0]; WORDS.push(w); S.aiW = (S.aiW || []).concat([w]).slice(-5000); save(); return WORDS.length - 1
-    }
-    async function ask(pr) {
-      try {
-        let txt = null, sm = null; try { sm = window.claude && await window.claude.use("sample") } catch (e) { }
-        if (sm) { const a = await sm(pr, { cache: false }); txt = a && a.text }
-        else {
-          const tk = USER ? await USER.getIdToken() : null; if (!tk) { toast(FIREBASE_CONFIG.apiKey ? "Sign in on the Journal tab to use AI." : "AI needs cloud sign-in. See the README."); return null }
-          const r = await fetch("/.netlify/functions/ai", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ prompt: pr, idToken: tk }) }), j = await r.json(); if (!r.ok) throw { msg: j.error }; txt = j.text
-        }
-        const m = String(txt || "").match(/\{[\s\S]*\}/); if (!m) throw 0; return JSON.parse(m[0])
-      }
-      catch (e) { toast(e && e.code === "not_granted" ? "Allow AI access to use this feature." : e && e.code === "rate_limited" ? "Please wait a moment and try again." : e && e.msg ? ("AI: " + e.msg) : "Couldn’t reach the AI. Try again."); return null }
-    }
-    async function aiWord(th, btn) {
-      if (AIB) return; AIB = 1; const o = btn.textContent; btn.textContent = "Thinking…"; btn.disabled = true;
-      const L = String.fromCharCode(65 + Math.floor(Math.random() * 26)), have = WORDS.map(x => x[0]).slice(-80).join(", ");
-      const r = await ask(`Give ONE rare, sophisticated English word worth learning${th ? ` related to the theme "${th}"` : ""}. For variety, prefer a word starting with the letter ${L} if a good one exists. Do NOT use any of these: ${have}. Reply with ONLY JSON: {"w":"word","p":"hyphenated syllables with the stressed syllable in CAPITALS, like ih-FEM-er-ul","pos":"adjective, noun, verb or adverb","d":"short clear definition","e":"one natural example sentence"}`);
-      AIB = 0; const i = r && r.w ? addWord([r.w, r.p, r.pos, r.d, r.e]) : -1;
-      if (i < 0) { btn.textContent = o; btn.disabled = false; if (r) toast("Try again for another word."); return }
-      wi = i; S.wIdx = i; render(); toast("New word discovered ✦"); burst(innerWidth / 2, innerHeight / 3)
-    }
-    async function aiVerse(th, btn) {
-      if (AIB) return; AIB = 1; const o = btn.textContent; btn.textContent = "Thinking…"; btn.disabled = true;
-      const bk = BOOKS[Math.floor(Math.random() * BOOKS.length)], have = VERSES.map(x => x[0]).slice(-40).join("; ");
-      const r = await ask(`Pick ONE Bible verse from the King James Version${th ? ` that speaks to the theme "${th}"` : " at random"}. For variety, choose from the book of ${bk} if it fits. Avoid these references: ${have}. Keep it under 40 words and quote the KJV wording exactly. Reply with ONLY JSON: {"r":"Book 1:1","t":"the verse text"}`);
-      AIB = 0; const ref = r ? cleanV(r.r) : "", txt = r ? cleanV(r.t) : "";
-      if (!/\d/.test(ref) || txt.length < 8) { btn.textContent = o; btn.disabled = false; if (r) toast("Try again for another verse."); return }
-      const i = addVerse(ref, txt);
-      vi = i; shown = {}; tried = null; render(); toast("New verse found ✦"); burst(innerWidth / 2, innerHeight / 3)
-    }
-    const aiPanel = r => `<section class="panel"><div class="meta">${esc(r.pos)} · picked for you</div><div class="word">${esc(r.w)}</div><div class="syl">${syl([r.w, r.p || r.w])}</div><p style="margin:0">${esc(r.d)}</p><p class="ex">“${esc(r.e)}”</p><p style="margin:12px 0 0;font-weight:500">${esc(r.why)}</p><div class="row"><button class="btn pri" id="aiSave">Add to my words</button><button class="btn" id="aiHear">♪ Hear it</button></div></section>`;
-    function bindAI() { const a = $("#aiSave"); if (a) a.onclick = () => { const i = addWord([jAI.w, jAI.p, jAI.pos, jAI.d, jAI.e]); if (i < 0) return; wi = i; S.wIdx = i; hit(); save(); toast("Added to your words ✦"); go("words") }; const h = $("#aiHear"); if (h) h.onclick = () => speak(jAI.w, .9) }
-    async function aiDiary(need) {
-      if (AIB) return; const e = ent(jKey), txt = (e.text || "").trim(); if (txt.length < 15) { toast("Write a few lines first, then I can find your word."); return }
-      AIB = 1; const out = $("#aiOut"); out.innerHTML = `<p class="lbl">Reading your day…</p>`;
-      const mood = e.mood !== "" && e.mood != null ? ["Heavy", "Low", "Calm", "Bright", "Radiant"][e.mood] : "not chosen";
-      const recent = Object.keys(S.entries).filter(k => k < jKey && S.entries[k].text).sort().slice(-3).map(k => k + ": " + S.entries[k].text.slice(0, 400)).join("\n");
-      const goal = { pump: "a word that fires them up and gives them the energy and courage to get their work done", comfort: "a gentle word that comforts and steadies them", match: "a word that precisely names or matches the mood they are in" }[need];
-      const r = await ask(`You are a warm vocabulary coach. Read this person's journal and choose ONE sophisticated English word (not a common word) that is ${goal}. Their chosen mood: ${mood}.\nToday's entry:\n"""${txt.slice(0, 1500)}"""\nEarlier entries for context:\n${recent || "none"}\nAvoid these words: ${WORDS.map(x => x[0]).slice(-60).join(", ")}.\nReply with ONLY JSON: {"w":"word","p":"hyphenated syllables, stressed one in CAPITALS","pos":"part of speech","d":"short definition","e":"an example sentence that fits their situation","why":"one or two kind sentences linking the word to what they wrote"}`);
-      AIB = 0; if (!r || !r.w) { out.innerHTML = ""; return }
-      jAI = { w: clean(r.w).toLowerCase(), p: clean(r.p), pos: clean(r.pos), d: clean(r.d), e: clean(r.e), why: clean(r.why) }; out.innerHTML = aiPanel(jAI); bindAI(); burst(innerWidth / 2, innerHeight * .6)
-    }
+// ---------- AI (Claude via the page's built-in sample capability) ----------
+let jAI=null,AIB=0;
+const BOOKS="Genesis,Exodus,Leviticus,Numbers,Deuteronomy,Joshua,Judges,Ruth,1 Samuel,2 Samuel,1 Kings,2 Kings,1 Chronicles,2 Chronicles,Ezra,Nehemiah,Esther,Job,Psalms,Proverbs,Ecclesiastes,Song of Solomon,Isaiah,Jeremiah,Lamentations,Ezekiel,Daniel,Hosea,Joel,Amos,Obadiah,Jonah,Micah,Nahum,Habakkuk,Zephaniah,Haggai,Zechariah,Malachi,Matthew,Mark,Luke,John,Acts,Romans,1 Corinthians,2 Corinthians,Galatians,Ephesians,Philippians,Colossians,1 Thessalonians,2 Thessalonians,1 Timothy,2 Timothy,Titus,Philemon,Hebrews,James,1 Peter,2 Peter,1 John,2 John,3 John,Jude,Revelation".split(",");
+const clean=x=>String(x==null?"":x).replace(/[<>&"]/g,"").trim().slice(0,220),cleanV=x=>String(x==null?"":x).replace(/[<>&]/g,"").trim().slice(0,500);
+function addWord(a){const w=[clean(a[0]).toLowerCase(),clean(a[1]),clean(a[2]),clean(a[3]),clean(a[4])];if(!w[0]||!w[3]||w[0].includes(" "))return -1;
+ const ex=WORDS.findIndex(x=>x[0]===w[0]);if(ex>-1)return ex;if(!w[1])w[1]=w[0];WORDS.push(w);S.aiW=(S.aiW||[]).concat([w]).slice(-1500);save();return WORDS.length-1}
+async function ask(pr){try{let txt=null,sm=null;try{sm=window.claude&&await window.claude.use("sample")}catch(e){}
+ if(sm){const a=await sm(pr,{cache:false});txt=a&&a.text}
+ else{const tk=USER?await USER.getIdToken():null;if(!tk){toast(FIREBASE_CONFIG.apiKey?"Sign in on the Journal tab to use AI.":"AI needs cloud sign-in. See the README.");return null}
+  const r=await fetch("/.netlify/functions/ai",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt:pr,idToken:tk})}),j=await r.json();if(!r.ok)throw{msg:j.error};txt=j.text}
+ const m=String(txt||"").match(/\{[\s\S]*\}/);if(!m)throw 0;return JSON.parse(m[0])}
+ catch(e){toast(e&&e.code==="not_granted"?"Allow AI access to use this feature.":e&&e.code==="rate_limited"?"Please wait a moment and try again.":e&&e.msg?("AI: "+e.msg):"Couldn’t reach the AI. Try again.");return null}}
+async function aiWord(th,btn){if(AIB)return;AIB=1;const o=btn.textContent;btn.textContent="Thinking…";btn.disabled=true;
+ const L=String.fromCharCode(65+Math.floor(Math.random()*26)),have=WORDS.map(x=>x[0]).slice(-80).join(", ");
+ const r=await ask(`Give ONE rare, sophisticated English word worth learning${th?` related to the theme "${th}"`:""}. For variety, prefer a word starting with the letter ${L} if a good one exists. Do NOT use any of these: ${have}. Reply with ONLY JSON: {"w":"word","p":"hyphenated syllables with the stressed syllable in CAPITALS, like ih-FEM-er-ul","pos":"adjective, noun, verb or adverb","d":"short clear definition","e":"one natural example sentence"}`);
+ AIB=0;const i=r&&r.w?addWord([r.w,r.p,r.pos,r.d,r.e]):-1;
+ if(i<0){btn.textContent=o;btn.disabled=false;if(r)toast("Try again for another word.");return}
+ wi=i;S.wIdx=i;render();toast("New word discovered ✦");burst(innerWidth/2,innerHeight/3)}
+async function aiVerse(th,btn){if(AIB)return;AIB=1;const o=btn.textContent;btn.textContent="Thinking…";btn.disabled=true;
+ const bk=BOOKS[Math.floor(Math.random()*BOOKS.length)],have=VERSES.map(x=>x[0]).slice(-40).join("; ");
+ const r=await ask(`Pick ONE Bible verse from the King James Version${th?` that speaks to the theme "${th}"`:" at random"}. For variety, choose from the book of ${bk} if it fits. Avoid these references: ${have}. Keep it under 40 words and quote the KJV wording exactly. Reply with ONLY JSON: {"r":"Book 1:1","t":"the verse text"}`);
+ AIB=0;const ref=r?cleanV(r.r):"",txt=r?cleanV(r.t):"";
+ if(!/\d/.test(ref)||txt.length<8){btn.textContent=o;btn.disabled=false;if(r)toast("Try again for another verse.");return}
+ const i=addVerse(ref,txt);
+ vi=i;shown={};tried=null;render();toast("New verse found ✦");burst(innerWidth/2,innerHeight/3)}
+const aiPanel=r=>`<section class="panel"><div class="meta">${esc(r.pos)} · picked for you</div><div class="word">${esc(r.w)}</div><div class="syl">${syl([r.w,r.p||r.w])}</div><p style="margin:0">${esc(r.d)}</p><p class="ex">“${esc(r.e)}”</p><p style="margin:12px 0 0;font-weight:500">${esc(r.why)}</p><div class="row"><button class="btn pri" id="aiSave">Add to my words</button><button class="btn" id="aiHear">♪ Hear it</button></div></section>`;
+function bindAI(){const a=$("#aiSave");if(a)a.onclick=()=>{const i=addWord([jAI.w,jAI.p,jAI.pos,jAI.d,jAI.e]);if(i<0)return;wi=i;S.wIdx=i;hit();save();toast("Added to your words ✦");go("words")};const h=$("#aiHear");if(h)h.onclick=()=>speak(jAI.w,.9)}
+async function aiDiary(need){if(AIB)return;const e=ent(jKey),txt=(e.text||"").trim();if(txt.length<15){toast("Write a few lines first, then I can find your word.");return}
+ AIB=1;const out=$("#aiOut");out.innerHTML=`<p class="lbl">Reading your day…</p>`;
+ const mood=e.mood!==""&&e.mood!=null?["Heavy","Low","Calm","Bright","Radiant"][e.mood]:"not chosen";
+ const recent=Object.keys(S.entries).filter(k=>k<jKey&&S.entries[k].text).sort().slice(-3).map(k=>k+": "+S.entries[k].text.slice(0,400)).join("\n");
+ const goal={pump:"a word that fires them up and gives them the energy and courage to get their work done",comfort:"a gentle word that comforts and steadies them",match:"a word that precisely names or matches the mood they are in"}[need];
+ const r=await ask(`You are a warm vocabulary coach. Read this person's journal and choose ONE sophisticated English word (not a common word) that is ${goal}. Their chosen mood: ${mood}.\nToday's entry:\n"""${txt.slice(0,1500)}"""\nEarlier entries for context:\n${recent||"none"}\nAvoid these words: ${WORDS.map(x=>x[0]).slice(-60).join(", ")}.\nReply with ONLY JSON: {"w":"word","p":"hyphenated syllables, stressed one in CAPITALS","pos":"part of speech","d":"short definition","e":"an example sentence that fits their situation","why":"one or two kind sentences linking the word to what they wrote"}`);
+ AIB=0;if(!r||!r.w){out.innerHTML="";return}
+ jAI={w:clean(r.w).toLowerCase(),p:clean(r.p),pos:clean(r.pos),d:clean(r.d),e:clean(r.e),why:clean(r.why)};out.innerHTML=aiPanel(jAI);bindAI();burst(innerWidth/2,innerHeight*.6)}
 
-    // ---------- speaking practice ----------
-    let DICT = null, LIVE = null; const SRC = window.SpeechRecognition || window.webkitSpeechRecognition;
-    (async () => { try { const d = window.claude && await window.claude.use("dictation"); if (d) { DICT = d; d.onPartial(x => LIVE && LIVE.cb((LIVE.acc + " " + x.text).trim(), false)); d.onFinal(x => { if (LIVE) { LIVE.acc = (LIVE.acc + " " + x.text).trim(); LIVE.cb(LIVE.acc, true) } }); d.onState(x => LIVE && LIVE.st(x.state)) } } catch (e) { } })();
-    const nz = x => String(x).toLowerCase().replace(/[^a-z' ]/g, " ").replace(/\s+/g, " ").trim();
-    function sim(a, b) { if (a === b) return 1; const m = a.length, n = b.length; if (!m || !n) return 0; const d = Array.from({ length: m + 1 }, (_, i) => [i]); for (let j = 1; j <= n; j++)d[0][j] = j; for (let i = 1; i <= m; i++)for (let j = 1; j <= n; j++)d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return 1 - d[m][n] / Math.max(m, n) }
-    function startListen(cb, st) {
-      LIVE = { cb, st, acc: "", on: true, stop: () => { } };
-      const fallback = () => {
-        if (!SRC) { st("unsupported"); return } try {
-          const r = new SRC(); r.lang = "en-US"; r.interimResults = true; r.maxAlternatives = 3;
-          r.onstart = () => st("listening"); r.onend = () => st("idle"); r.onerror = e => st(/not-allowed|service-not-allowed/.test(e.error) ? "denied" : e.error === "no-speech" ? "nospeech" : "error");
-          r.onresult = e => { let tx = ""; for (let i = 0; i < e.results.length; i++)tx += e.results[i][0].transcript + " "; const L = e.results[e.results.length - 1], al = []; for (let j = 0; j < L.length; j++)al.push(L[j].transcript); cb(tx.trim(), L.isFinal, al) };
-          LIVE.stop = () => { try { r.stop() } catch (e) { } }; r.start()
-        } catch (e) { st("error") }
-      };
-      if (DICT) { LIVE.stop = () => { try { DICT.stop() } catch (e) { } }; try { DICT.start().catch(e => { if (e && e.code === "not_granted") st("denied"); else fallback() }) } catch (e) { fallback() } } else fallback();
-      clearTimeout(LIVE.tm); LIVE.tm = setTimeout(() => LIVE && LIVE.stop(), 9000)
-    }
-    const bump = ms => { if (LIVE) { clearTimeout(LIVE.tm); LIVE.tm = setTimeout(() => LIVE && LIVE.stop(), ms) } };
-    function micUI(id, fid, state) {
-      const b = $("#" + id), f = $("#" + fid); if (!b) return; const M = { listening: "Listening… speak now.", denied: "The microphone is blocked. Allow the mic for this page, or open the link directly in Chrome or Safari.", unsupported: "Voice practice isn’t supported in this browser. Try Chrome or Safari.", nospeech: "I didn’t hear anything. Tap the mic and try again.", error: "The mic hit a problem. Tap to try again." };
-      b.classList.toggle("on", state === "listening"); if (M[state] && f) f.textContent = M[state]; if (state !== "listening" && LIVE) LIVE.on = false
-    }
-    const BAD = ["denied", "unsupported", "nospeech", "error"];
-    function practiceWord() {
-      if (LIVE && LIVE.on) { LIVE.stop(); return } const f = $("#fbw"), target = WORDS[wi][0]; let done = false, err = false, got = "";
-      startListen((tx, fin, alts) => {
-        if (done) return; bump(3500); got = nz(tx); let b = 0;[tx].concat(alts || []).forEach(x => { const n = nz(x); n.split(" ").forEach(w => b = Math.max(b, sim(w, target))); b = Math.max(b, sim(n.replace(/ /g, ""), target)) });
-        f.textContent = `I heard “${got}”`; if (!fin && b < .8) return; done = true; LIVE.stop();
-        if (b >= .8) { S.say = S.say || {}; S.say[wi] = Math.min(3, (S.say[wi] || 0) + 1); save(); const n = S.say[wi]; f.textContent = (b >= .95 ? "Perfect" : "Good") + ` — I heard “${got}” ✓`; $$(".dots i").forEach((x, i) => x.classList.toggle("on", i < n)); burstAt($("#mic")); if (n === 3) { hit(); toast("Pronunciation locked in!") } }
-        else f.textContent = `I heard “${got}” (${Math.round(b * 100)}% match). Tap “Syllables”, listen, then try again.`
-      },
-        s => { if (BAD.includes(s)) err = true; micUI("mic", "fbw", s); if (s === "idle" && !err && !done) { done = true; f.textContent = got ? `I heard “${got}” — not quite. Listen once more and retry.` : "I didn’t catch that. Tap the mic and try again." } })
-    }
-    const sentTarget = () => (S.sent[wi] || WORDS[wi][4]).trim();
-    function sentHtml(tk, heard, fin) {
-      const H = nz(heard).split(" ").filter(Boolean), used = H.map(() => false); let ok = 0;
-      const html = tk.map(w => {
-        const n = nz(w); let k = -1; for (let j = 0; j < H.length; j++)if (!used[j] && sim(H[j], n) >= .78) { k = j; break }
-        if (k > -1) { used[k] = true; ok++; return `<span class="hit">${esc(w)}</span>` } return fin ? `<span class="miss">${esc(w)}</span>` : `<span>${esc(w)}</span>`
-      }).join(" "); return { html, ok }
-    }
-    function practiceSentence() {
-      if (LIVE && LIVE.on) { LIVE.stop(); return } const tk = sentTarget().split(/\s+/), box = $("#sentTxt"), f = $("#fbs"); let lt = "", err = false;
-      startListen(tx => { lt = tx; bump(3500); box.innerHTML = sentHtml(tk, tx, false).html },
-        s => { if (BAD.includes(s)) err = true; micUI("mic2", "fbs", s); if (s === "idle" && !err && lt) { const r = sentHtml(tk, lt, true); box.innerHTML = r.html; const pc = Math.round(r.ok / tk.length * 100); f.textContent = pc >= 85 ? `Excellent — ${pc}% of the words matched ✓` : `${pc}% matched. Pink words need another go.`; lt = ""; if (pc >= 85) { once("sd"); burstAt($("#mic2")) } } })
-    }
+// ---------- speaking practice ----------
+let DICT=null,LIVE=null;const SRC=window.SpeechRecognition||window.webkitSpeechRecognition;
+(async()=>{try{const d=window.claude&&await window.claude.use("dictation");if(d){DICT=d;d.onPartial(x=>LIVE&&LIVE.cb((LIVE.acc+" "+x.text).trim(),false));d.onFinal(x=>{if(LIVE){LIVE.acc=(LIVE.acc+" "+x.text).trim();LIVE.cb(LIVE.acc,true)}});d.onState(x=>LIVE&&LIVE.st(x.state))}}catch(e){}})();
+const nz=x=>String(x).toLowerCase().replace(/[^a-z' ]/g," ").replace(/\s+/g," ").trim();
+function sim(a,b){if(a===b)return 1;const m=a.length,n=b.length;if(!m||!n)return 0;const d=Array.from({length:m+1},(_,i)=>[i]);for(let j=1;j<=n;j++)d[0][j]=j;for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return 1-d[m][n]/Math.max(m,n)}
+function startListen(cb,st){LIVE={cb,st,acc:"",on:true,stop:()=>{}};
+ const fallback=()=>{if(!SRC){st("unsupported");return}try{const r=new SRC();r.lang="en-US";r.interimResults=true;r.maxAlternatives=3;
+  r.onstart=()=>st("listening");r.onend=()=>st("idle");r.onerror=e=>st(/not-allowed|service-not-allowed/.test(e.error)?"denied":e.error==="no-speech"?"nospeech":"error");
+  r.onresult=e=>{let tx="";for(let i=0;i<e.results.length;i++)tx+=e.results[i][0].transcript+" ";const L=e.results[e.results.length-1],al=[];for(let j=0;j<L.length;j++)al.push(L[j].transcript);cb(tx.trim(),L.isFinal,al)};
+  LIVE.stop=()=>{try{r.stop()}catch(e){}};r.start()}catch(e){st("error")}};
+ if(DICT){LIVE.stop=()=>{try{DICT.stop()}catch(e){}};try{DICT.start().catch(e=>{if(e&&e.code==="not_granted")st("denied");else fallback()})}catch(e){fallback()}}else fallback();
+ clearTimeout(LIVE.tm);LIVE.tm=setTimeout(()=>LIVE&&LIVE.stop(),9000)}
+const bump=ms=>{if(LIVE){clearTimeout(LIVE.tm);LIVE.tm=setTimeout(()=>LIVE&&LIVE.stop(),ms)}};
+function micUI(id,fid,state){const b=$("#"+id),f=$("#"+fid);if(!b)return;const M={listening:"Listening… speak now.",denied:"The microphone is blocked. Allow the mic for this page, or open the link directly in Chrome or Safari.",unsupported:"Voice practice isn’t supported in this browser. Try Chrome or Safari.",nospeech:"I didn’t hear anything. Tap the mic and try again.",error:"The mic hit a problem. Tap to try again."};
+ b.classList.toggle("on",state==="listening");if(M[state]&&f)f.textContent=M[state];if(state!=="listening"&&LIVE)LIVE.on=false}
+const BAD=["denied","unsupported","nospeech","error"];
+function practiceWord(){if(LIVE&&LIVE.on){LIVE.stop();return}const f=$("#fbw"),target=WORDS[wi][0];let done=false,err=false,got="";
+ startListen((tx,fin,alts)=>{if(done)return;bump(3500);got=nz(tx);let b=0;[tx].concat(alts||[]).forEach(x=>{const n=nz(x);n.split(" ").forEach(w=>b=Math.max(b,sim(w,target)));b=Math.max(b,sim(n.replace(/ /g,""),target))});
+  f.textContent=`I heard “${got}”`;if(!fin&&b<.8)return;done=true;LIVE.stop();
+  if(b>=.8){S.say=S.say||{};S.say[wi]=Math.min(3,(S.say[wi]||0)+1);save();const n=S.say[wi];f.textContent=(b>=.95?"Perfect":"Good")+` — I heard “${got}” ✓`;$$(".dots i").forEach((x,i)=>x.classList.toggle("on",i<n));burstAt($("#mic"));if(n===3){hit();toast("Pronunciation locked in!")}}
+  else f.textContent=`I heard “${got}” (${Math.round(b*100)}% match). Tap “Syllables”, listen, then try again.`},
+ s=>{if(BAD.includes(s))err=true;micUI("mic","fbw",s);if(s==="idle"&&!err&&!done){done=true;f.textContent=got?`I heard “${got}” — not quite. Listen once more and retry.`:"I didn’t catch that. Tap the mic and try again."}})}
+const sentTarget=()=>(S.sent[wi]||WORDS[wi][4]).trim();
+function sentHtml(tk,heard,fin){const H=nz(heard).split(" ").filter(Boolean),used=H.map(()=>false);let ok=0;
+ const html=tk.map(w=>{const n=nz(w);let k=-1;for(let j=0;j<H.length;j++)if(!used[j]&&sim(H[j],n)>=.78){k=j;break}
+  if(k>-1){used[k]=true;ok++;return `<span class="hit">${esc(w)}</span>`}return fin?`<span class="miss">${esc(w)}</span>`:`<span>${esc(w)}</span>`}).join(" ");return{html,ok}}
+function practiceSentence(){if(LIVE&&LIVE.on){LIVE.stop();return}const tk=sentTarget().split(/\s+/),box=$("#sentTxt"),f=$("#fbs");let lt="",err=false;
+ startListen(tx=>{lt=tx;bump(3500);box.innerHTML=sentHtml(tk,tx,false).html},
+ s=>{if(BAD.includes(s))err=true;micUI("mic2","fbs",s);if(s==="idle"&&!err&&lt){const r=sentHtml(tk,lt,true);box.innerHTML=r.html;const pc=Math.round(r.ok/tk.length*100);f.textContent=pc>=85?`Excellent — ${pc}% of the words matched ✓`:`${pc}% matched. Pink words need another go.`;lt="";if(pc>=85){once("sd");burstAt($("#mic2"))}}})}
 
-    // ---------- the whole KJV Bible ----------
-    let BIB = null, BIBP = null;
-    async function loadBible() {
-      if (BIB) return BIB; if (BIBP) return BIBP;
-      BIBP = (async () => {
-        try {
-          let j;
-          if (window.KJV_GZ) { const bin = Uint8Array.from(atob(window.KJV_GZ), c => c.charCodeAt(0)); j = await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream("gzip"))).json(); window.KJV_GZ = null }
-          else if (BIBLE_URL) { const r = await fetch(BIBLE_URL); if (!r.ok) throw 0; j = await r.json() }
-          else return null;
-          const pool = [], core = [], CORE = [18, 19, 20, 22, 39, 40, 41, 42, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 57, 58, 59, 61], skip = /^ (God|Lord|LORD|Jesus|Christ|Father|Son|Spirit|Holy|Ghost|Thee|Thou|Thy|Thine|He|His|Him|And|But|For|Is|Ye|I|It|If|Then|Though|So|Now|Behold|Let|Who|What|Whom|Amen)$/;
-          j.d.forEach((bk, b) => bk.forEach((ch, c) => ch.forEach((tx, v) => { const n = tx.split(" ").length; if (n < 8 || n > 40) return; const caps = (tx.slice(1).match(/ [A-Z][a-z]+/g) || []).filter(w => !skip.test(w)).length; if (caps <= 2) { const g = b * 1e6 + c * 1e3 + v; pool.push(g); if (CORE.includes(b)) core.push(g) } })));
-          BIB = { b: j.b, d: j.d, pool, core }; return BIB
-        } catch (e) { BIBP = null; return null }
-      })();
-      return BIBP
-    }
-    function addVerse(ref, txt) { ref = cleanV(ref); txt = cleanV(txt); let i = VERSES.findIndex(x => x[0] === ref); if (i < 0) { VERSES.push([ref, txt]); S.aiV = (S.aiV || []).concat([[ref, txt]]).slice(-5000); save(); i = VERSES.length - 1 } return i }
-    const bibText = (b, c, v1, v2) => { const t = []; for (let v = v1; v <= v2; v++)t.push(BIB.d[b][c][v]); return t.join(" ") };
-    function randomBibleIdx() {
-      const seen = new Set(S.seenB || []); if (seen.size >= BIB.pool.length - 50) seen.clear(); let g, k = 0; do { const L = Math.random() < .75 ? BIB.core : BIB.pool; g = L[Math.floor(Math.random() * L.length)]; k++ } while (seen.has(g) && k < 400);
-      seen.add(g); S.seenB = [...seen].slice(-20000); const b = Math.floor(g / 1e6), c = Math.floor(g % 1e6 / 1e3), v = g % 1e3; return addVerse(`${BIB.b[b]} ${c + 1}:${v + 1}`, BIB.d[b][c][v])
-    }
-    async function prep() { if (S.pickv && S.pickv.d === TODAY) return; const B = HASBIB ? await loadBible() : null; if (B) { const i = randomBibleIdx(); S.pickv = { d: TODAY, i }; save() } else dailyPick("v", VERSES.length) }
-    function noteRecent(i) { const r = S.recentV || []; if (r[0] === i) return; S.recentV = [i].concat(r.filter(x => x !== i)).slice(0, 14); save() }
-    function vchips() {
-      const ids = [...new Set([vIdx(), vi, ...(S.recentV || []), ...Object.keys(S.mem).map(Number)])].filter(i => VERSES[i]).slice(0, 40);
-      return ids.map(i => `<button class="chip ${i === vi ? "on" : ""} ${S.mem[i] ? "done" : ""}" data-v="${i}">${esc(VERSES[i][0])}</button>`).join("")
-    }
-    async function fillBrowse() {
-      const bk = $("#bk"); if (!bk) return; const B = await loadBible(), bc = $("#bc"), a = $("#bv1"), z = $("#bv2");
-      if (!B) { const q = bk.closest("section"); if (q) q.innerHTML = '<div class="lbl" style="text-shadow:none">The Bible text couldn’t load. Check your connection and reopen the app.</div>'; return }
-      bk.innerHTML = B.b.map((n, i) => `<option value="${i}">${esc(n)}</option>`).join("");
-      const fillT = () => { const n = B.d[+bk.value][+bc.value].length, f = +a.value; let o = ""; for (let v = f; v < Math.min(n, f + 8); v++)o += `<option value="${v}">To v${v + 1}</option>`; z.innerHTML = o };
-      const fillV = () => { const n = B.d[+bk.value][+bc.value].length; a.innerHTML = Array.from({ length: n }, (_, i) => `<option value="${i}">From v${i + 1}</option>`).join(""); fillT() };
-      const fillC = () => { bc.innerHTML = B.d[+bk.value].map((_, i) => `<option value="${i}">Chapter ${i + 1}</option>`).join(""); fillV() };
-      bk.onchange = () => fillC(); bc.onchange = fillV; a.onchange = fillT; bk.value = "42"; fillC(); bc.value = "2"; fillV()
-    }
+// ---------- the whole KJV Bible ----------
+let BIB=null,BIBP=null;
+async function loadBible(){if(BIB)return BIB;if(BIBP)return BIBP;
+ BIBP=(async()=>{try{let j;
+  if(window.KJV_GZ){const bin=Uint8Array.from(atob(window.KJV_GZ),c=>c.charCodeAt(0));j=await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream("gzip"))).json();window.KJV_GZ=null}
+  else if(BIBLE_URL){const r=await fetch(BIBLE_URL);if(!r.ok)throw 0;j=await r.json()}
+  else return null;
+  const pool=[],core=[],CORE=[18,19,20,22,39,40,41,42,44,45,46,47,48,49,50,51,52,53,54,55,57,58,59,61],skip=/^ (God|Lord|LORD|Jesus|Christ|Father|Son|Spirit|Holy|Ghost|Thee|Thou|Thy|Thine|He|His|Him|And|But|For|Is|Ye|I|It|If|Then|Though|So|Now|Behold|Let|Who|What|Whom|Amen)$/;
+  j.d.forEach((bk,b)=>bk.forEach((ch,c)=>ch.forEach((tx,v)=>{const n=tx.split(" ").length;if(n<8||n>40)return;const caps=(tx.slice(1).match(/ [A-Z][a-z]+/g)||[]).filter(w=>!skip.test(w)).length;if(caps<=2){const g=b*1e6+c*1e3+v;pool.push(g);if(CORE.includes(b))core.push(g)}})));
+  BIB={b:j.b,d:j.d,pool,core};return BIB}catch(e){BIBP=null;return null}})();
+ return BIBP}
+function addVerse(ref,txt){ref=cleanV(ref);txt=cleanV(txt);let i=VERSES.findIndex(x=>x[0]===ref);if(i<0){VERSES.push([ref,txt]);S.aiV=(S.aiV||[]).concat([[ref,txt]]).slice(-3000);save();i=VERSES.length-1}return i}
+const bibText=(b,c,v1,v2)=>{const t=[];for(let v=v1;v<=v2;v++)t.push(BIB.d[b][c][v]);return t.join(" ")};
+function randomBibleIdx(){const seen=new Set(S.seenB||[]);if(seen.size>=BIB.pool.length-50)seen.clear();let g,k=0;do{const L=Math.random()<.75?BIB.core:BIB.pool;g=L[Math.floor(Math.random()*L.length)];k++}while(seen.has(g)&&k<400);
+ seen.add(g);S.seenB=[...seen].slice(-20000);const b=Math.floor(g/1e6),c=Math.floor(g%1e6/1e3),v=g%1e3;return addVerse(`${BIB.b[b]} ${c+1}:${v+1}`,BIB.d[b][c][v])}
+async function prep(){if(!(S.pickv&&S.pickv.d===TODAY)){const B=HASBIB?await loadBible():null;if(B){const i=randomBibleIdx();S.pickv={d:TODAY,i};save()}else dailyPick("v",VERSES.length)}
+ if(!(S.pickw&&S.pickw.d===TODAY)){const L=HASLEX?await loadLex():null;if(L){const i=randomLexIdx();S.pickw={d:TODAY,i};save()}else dailyPick("w",WORDS.length)}}
+function noteRecent(i){const r=S.recentV||[];if(r[0]===i)return;S.recentV=[i].concat(r.filter(x=>x!==i)).slice(0,14);save()}
+function vchips(){const ids=[...new Set([vIdx(),vi,...(S.recentV||[]),...Object.keys(S.mem).map(Number)])].filter(i=>VERSES[i]).slice(0,40);
+ return ids.map(i=>`<button class="chip ${i===vi?"on":""} ${S.mem[i]?"done":""}" data-v="${i}">${esc(VERSES[i][0])}</button>`).join("")}
+async function fillBrowse(){const bk=$("#bk");if(!bk)return;const B=await loadBible(),bc=$("#bc"),a=$("#bv1"),z=$("#bv2");
+ if(!B){const q=bk.closest("section");if(q)q.innerHTML='<div class="lbl" style="text-shadow:none">The Bible text couldn’t load. Check your connection and reopen the app.</div>';return}
+ bk.innerHTML=B.b.map((n,i)=>`<option value="${i}">${esc(n)}</option>`).join("");
+ const fillT=()=>{const n=B.d[+bk.value][+bc.value].length,f=+a.value;let o="";for(let v=f;v<Math.min(n,f+8);v++)o+=`<option value="${v}">To v${v+1}</option>`;z.innerHTML=o};
+ const fillV=()=>{const n=B.d[+bk.value][+bc.value].length;a.innerHTML=Array.from({length:n},(_,i)=>`<option value="${i}">From v${i+1}</option>`).join("");fillT()};
+ const fillC=()=>{bc.innerHTML=B.d[+bk.value].map((_,i)=>`<option value="${i}">Chapter ${i+1}</option>`).join("");fillV()};
+ bk.onchange=()=>fillC();bc.onchange=fillV;a.onchange=fillT;bk.value="42";fillC();bc.value="2";fillV()}
 
-    // ---------- cloud sync (Firebase Auth + Firestore) ----------
-    const FIREBASE_CONFIG = {
-      apiKey: "AIzaSyBCVkCkrnk9CocAE6-Yc-ycx5vzn0_pwZM",
-      authDomain: "jtrillight.firebaseapp.com",
-      projectId: "jtrillight",
-      storageBucket: "jtrillight.firebasestorage.app",
-      messagingSenderId: "367864227239",
-      appId: "1:367864227239:web:01a418b07f31c84cf6c282",
-      measurementId: "G-CMW11YM9PG"
-    }; // paste your Firebase web config here (see README)
-    let FB = null;
-    const loadJS = u => new Promise((ok, no) => { const x = document.createElement("script"); x.src = u; x.onload = ok; x.onerror = no; document.head.appendChild(x) });
-    const hasData = () => Object.keys(S.mem).length || Object.keys(S.learned).length || Object.keys(S.sent).length || Object.keys(S.act || {}).length || Object.values(S.entries).some(e => e.text || e.title);
-    function cloudPanel() {
-      const h = '<h3 class="sec">Cloud backup</h3><section class="panel">', l = '<div class="lbl" style="text-shadow:none">';
-      if (!FIREBASE_CONFIG.apiKey) return h + l + 'Sync is off. Add your Firebase settings (see the README) to back up your journal and use it on every device.</div></section>';
-      return h + (USER ? l + 'Synced as ' + esc(USER.email || "you") + ' ✓<br>Your journal and progress are backed up.</div><div class="row"><button class="btn" id="cout">Sign out</button></div>' : l + 'Sign in to back up your journal and use it on every device.</div><div class="row"><button class="btn pri" id="cin">Sign in with Google</button></div>') + '</section>'
-    }
-    const paintCloud = () => { if (tab === "journal" && jMode === "list") render() };
-    async function initCloud() {
-      if (!FIREBASE_CONFIG.apiKey) return; try {
-        const b = "https://www.gstatic.com/firebasejs/10.14.1/"; await loadJS(b + "firebase-app-compat.js"); await Promise.all([loadJS(b + "firebase-auth-compat.js"), loadJS(b + "firebase-firestore-compat.js")]);
-        firebase.initializeApp(FIREBASE_CONFIG); FB = { auth: firebase.auth(), db: firebase.firestore() };
-        FB.auth.onAuthStateChanged(async u => { USER = u; READY = false; if (u) await syncDown(); READY = true; paintCloud() })
-      } catch (e) { toast("Cloud sync couldn’t load.") }
-    }
-    function signIn() { if (!FB) return toast("Cloud sync isn’t ready yet."); const pr = new firebase.auth.GoogleAuthProvider(); FB.auth.signInWithPopup(pr).catch(e => { if (e && /popup/.test(e.code)) FB.auth.signInWithRedirect(pr); else toast("Sign-in failed.") }) }
-    function rebuild() { VERSES.length = BASEV; WORDS.length = BASEW; (S.aiV || []).forEach(x => VERSES.push(x)); (S.aiW || []).forEach(x => WORDS.push(x)); vi = vIdx(); wi = wDaily(); render() }
-    async function syncDown() {
-      if (!FB || !USER) return; try {
-        const had = hasData(), ref = FB.db.collection("users").doc(USER.uid);
-        const [sd, es] = await Promise.all([ref.collection("data").doc("state").get(), ref.collection("entries").get()]); let ch = false, took = false;
-        es.forEach(d => { const r = d.data(), l = S.entries[d.id]; if (!l || (r.u || 0) > (l.u || 0)) { S.entries[d.id] = { title: r.title || "", text: r.text || "", mood: r.mood == null ? "" : String(r.mood), u: r.u || 0 }; ch = true } });
-        let linked = false; try { linked = localStorage.getItem("lumen.link") === USER.uid } catch (e) { }
-        if (sd.exists) {
-          const r = sd.data(); let take = !had || (linked && (r.t || 0) > (S._rt || 0));
-          if (!take && !linked) take = confirm("Cloud data found for this account.\n\nOK = use the cloud data on this device\nCancel = replace the cloud with this device’s data");
-          if (take) { const o = JSON.parse(r.json); Object.keys(o).forEach(k => S[k] = o[k]); S._t = r.t; S._rt = r.t; ch = took = true }
-        }
-        try { localStorage.setItem("lumen.link", USER.uid) } catch (e) { }
-        if (ch) { saveLocal(); rebuild() }
-        READY = true; await push(took)
-      } catch (e) { toast("Sync problem. Check your Firebase rules and settings.") }
-    }
-    async function push(noState) {
-      if (!FB || !USER || !READY) return; try {
-        const t0 = Date.now(), ref = FB.db.collection("users").doc(USER.uid), Wr = [];
-        if (!noState) { const o = {}; Object.keys(S).forEach(k => { if (!["entries", "_t", "_rt"].includes(k)) o[k] = S[k] }); S._t = S._t || t0; Wr.push([ref.collection("data").doc("state"), { json: JSON.stringify(o), t: S._t }]) }
-        Object.keys(S.entries).forEach(k => { const e = S.entries[k]; if (!(e.text || e.title)) return; e.u = e.u || Date.parse(k + "T12:00"); if (e.u > PE) Wr.push([ref.collection("entries").doc(k), { title: e.title || "", text: e.text || "", mood: e.mood == null ? "" : String(e.mood), u: e.u }]) });
-        for (let i = 0; i < Wr.length; i += 400) { const bb = FB.db.batch(); Wr.slice(i, i + 400).forEach(w => bb.set(w[0], w[1])); await bb.commit() }
-        PE = t0; try { localStorage.setItem("lumen.pe", PE) } catch (e) { } if (!noState) { S._rt = S._t; saveLocal() }
-      } catch (e) { toast("Sync failed. It will retry.") }
-    }
-    const queuePush = () => { clearTimeout(QT); QT = setTimeout(() => push(), 1500) };
-    document.addEventListener("visibilitychange", () => { if (!document.hidden && USER && READY) syncDown() });
+// ---------- the big word list ----------
+let LEX=null,LEXP=null;
+async function loadLex(){if(LEX)return LEX;if(LEXP)return LEXP;
+ LEXP=(async()=>{try{let j;
+  if(window.LEX_GZ){const bin=Uint8Array.from(atob(window.LEX_GZ),c=>c.charCodeAt(0));j=await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream("gzip"))).json();window.LEX_GZ=null}
+  else if(LEX_URL){const r=await fetch(LEX_URL);if(!r.ok)throw 0;j=await r.json()}
+  else return null;
+  LEX=j.w;return LEX}catch(e){LEXP=null;return null}})();
+ return LEXP}
+function randomLexIdx(){const have=new Set(WORDS.map(x=>x[0])),seen=new Set(S.seenL||[]);if(seen.size>=LEX.length-50)seen.clear();let k=0,n,e;
+ do{n=Math.floor(Math.random()*LEX.length);e=LEX[n];k++}while((seen.has(n)||have.has(e[0]))&&k<600);
+ seen.add(n);S.seenL=[...seen].slice(-12000);return addWord(e)}
+function noteRecentW(i){const r=S.recentW||[];if(r[0]===i)return;S.recentW=[i].concat(r.filter(x=>x!==i)).slice(0,14);save()}
+function wchips(){const ids=[...new Set([wDaily(),wi,...(S.recentW||[]),...Object.keys(S.learned).map(Number)])].filter(i=>WORDS[i]).slice(0,40);
+ return ids.map(i=>`<button class="chip ${i===wi?"on":""} ${S.learned[i]?"done":""}" data-w="${i}">${esc(WORDS[i][0])}</button>`).join("")}
 
-    // ---------- events ----------
-    function bind() {
-      const on = (i, f) => { const e = $(i); if (e) e.onclick = f };
-      $$("[data-go]").forEach(b => b.onclick = () => go(b.dataset.go));
-      $$("[data-word]").forEach(b => b.onclick = () => { wi = +b.dataset.word; go("words") });
-      on("#snooze", () => { S.dismissed = TODAY; save(); render() });
-      on("#shuf", async () => { const B = HASBIB ? await loadBible() : null; let i; if (B) i = randomBibleIdx(); else { do { i = Math.floor(Math.random() * VERSES.length) } while (i === vIdx()) } S.pickv = { d: TODAY, i }; vi = i; save(); first = true; render() });
-      on("#say", () => once("ld") || sing(VERSES[vIdx()][1], $("#vs"))); on("#sayw", () => speak(WORDS[wDaily()][0]));
-      $$(".tilt").forEach(a => { a.onpointermove = e => { const r = a.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; a.style.transform = `perspective(900px) rotateY(${x * 10}deg) rotateX(${-y * 8}deg)` }; a.onpointerleave = () => a.style.transform = "" });
-      $$("[data-l]").forEach(b => b.onclick = () => { lvl = +b.dataset.l; shown = {}; tried = null; render() });
-      $$("[data-r]").forEach(b => b.onclick = () => { shown[b.dataset.r] = 1; burstAt(b); render() });
-      $$("[data-v]").forEach(b => b.onclick = () => { vi = +b.dataset.v; shown = {}; tried = null; render(); scrollTo({ top: 0, behavior: "smooth" }) });
-      on("#rnd", async () => { const B = await loadBible(); vi = B ? randomBibleIdx() : Math.floor(Math.random() * VERSES.length); shown = {}; tried = null; render() });
-      on("#bgo", () => { const B = BIB; if (!B) return; const b = +$("#bk").value, c = +$("#bc").value, v1 = +$("#bv1").value, v2 = Math.max(v1, +$("#bv2").value), ref = `${B.b[b]} ${c + 1}:${v1 + 1}${v2 > v1 ? "-" + (v2 + 1) : ""}`; vi = addVerse(ref, bibText(b, c, v1, v2)); shown = {}; tried = null; render(); scrollTo({ top: 0, behavior: "smooth" }); toast("Passage ready ✦") });
-      on("#sayv", () => { once("ld"); lvl === 3 ? speak(VERSES[vi][1], .85) : sing(VERSES[vi][1], $("#vs")) }); on("#retry", () => { tried = null; render() });
-      on("#chk", () => {
-        const a = norm($("#rec").value), T = VERSES[vi][1].split(" "), pool = a.slice(); let n = 0;
-        const ok = T.map(w => { const j = pool.indexOf(norm(w)[0]); if (j > -1) { pool.splice(j, 1); n++; return true } return false }); tried = { ok, n };
-        if (n === T.length && !S.mem[vi]) { S.mem[vi] = 1; save(); hit(); toast("Word perfect — memorized!"); render(); burst(innerWidth / 2, innerHeight / 2.5); return } render()
-      });
-      on("#mem", function () { S.mem[vi] ? delete S.mem[vi] : S.mem[vi] = 1; save(); if (S.mem[vi]) { hit(); toast("Added to your memorized verses"); burstAt(this) } render() });
-      $$("[data-w]").forEach(b => b.onclick = () => { wi = +b.dataset.w; S.wIdx = wi; save(); render() });
-      on("#hear", () => { once("hd"); speak(WORDS[wi][0], .9, 1) }); on("#slow", syllables);
-      on("#mic", practiceWord); on("#mic2", practiceSentence);
-      on("#ssave", function () { const s = $("#sen").value.trim(); if (!s) return toast("Write a sentence first."); S.sent[wi] = s; save(); const ok = s.toLowerCase().includes(WORDS[wi][0].slice(0, 5)); hit(); toast(ok ? "Sentence saved ✦" : "Saved — try using the word itself."); if (ok) burstAt(this) });
-      on("#learn", function () { S.learned[wi] ? delete S.learned[wi] : S.learned[wi] = 1; save(); if (S.learned[wi]) { burstAt(this); hit(); toast("Word mastered!") } render() });
-      const jt = $("#jt"); if (jt) { jt.oninput = () => { ent(jKey).text = jt.value; ent(jKey).u = Date.now(); if (jKey === TODAY && S.jd !== TODAY && jt.value.trim()) { S.jd = TODAY; hit() } save(); $("#sv").textContent = "Saved ✓" }; $("#jtitle").oninput = e => { ent(jKey).title = e.target.value; ent(jKey).u = Date.now(); save() } }
-      $$("[data-m]").forEach(b => b.onclick = () => { ent(jKey).mood = b.dataset.m; ent(jKey).u = Date.now(); save(); render() });
-      on("#back", () => { jMode = "list"; render() }); on("#newe", () => { jAI = null; jKey = TODAY; jMode = "edit"; render() }); on("#wr", () => { go("journal"); jKey = TODAY; jMode = "edit"; render() });
-      on("#vai", function () { aiVerse(($("#vtheme").value || "").trim(), this) }); on("#wai", function () { aiWord(($("#wtheme").value || "").trim(), this) });
-      on("#aiPump", () => aiDiary("pump")); on("#aiComfort", () => aiDiary("comfort")); on("#aiMatch", () => aiDiary("match")); bindAI();
-      fillBrowse();
-      on("#cin", signIn); on("#cout", () => FB && FB.auth.signOut());
-      bindEnts(); $$("[data-h]").forEach(i => i.onclick = () => toast(i.dataset.h));
-      on("#shufw", () => { let i; do { i = Math.floor(Math.random() * WORDS.length) } while (i === wDaily()); S.pickw = { d: TODAY, i }; (S.seenw = S.seenw || []).push(i); wi = i; save(); render() });
-      on("#wrnd", () => { let i; do { i = Math.floor(Math.random() * WORDS.length) } while (i === wi); wi = i; render() });
-      const q = $("#q"); if (q) q.oninput = () => { jq = q.value; $("#list").innerHTML = listHtml(); bindEnts() };
-      const add = () => { const i = $("#nt"), x = i.value.trim(); if (!x) return; tasks().push({ t: x, d: false }); save(); render() }; on("#at", add); const nt = $("#nt"); if (nt) nt.onkeydown = e => { if (e.key === "Enter") add() };
-      $$("[data-k]").forEach(c => c.onchange = () => { tasks()[+c.dataset.k].d = c.checked; save(); if (c.checked) { hit(); burstAt(c) } setTimeout(render, 250) });
-      $$("[data-x]").forEach(b => b.onclick = () => { tasks().splice(+b.dataset.x, 1); save(); render() });
-      const rt = $("#rt"); if (rt) rt.onchange = () => { S.remind = rt.value || "20:00"; save(); toast("Reminder set for " + S.remind) };
-      on("#notif", () => { if (!("Notification" in window)) return toast("Notifications aren’t supported here."); Notification.requestPermission().then(p => toast(p === "granted" ? "Notifications on while JTrilight is open" : "Notifications blocked")) })
-    }
-    setInterval(() => { const n = new Date().toTimeString().slice(0, 5); if (n === S.remind && !(entry().text || "").trim() && "Notification" in window && Notification.permission === "granted" && S.notified !== TODAY) { S.notified = TODAY; save(); try { new Notification("JTrilight", { body: "Light a candle — take a minute to log your day." }) } catch (e) { } } }, 30000);
-    function carry() { const q = new Date(); q.setDate(q.getDate() - 1); const y = S.tasks[dkey(q)]; if (y && !S.tasks[TODAY]) { S.tasks[TODAY] = y.filter(x => !x.d).map(x => ({ t: x.t, d: false })); save() } }
-    async function rollover() {
-      const n = dkey(new Date()); if (n === TODAY) return; TODAY = n; hdr(); carry(); await prep(); vi = vIdx(); wi = wDaily(); shown = {}; tried = null; jAI = null;
-      if (tab === "journal" && jMode === "edit") return; jKey = TODAY; if (tab === "journal") jMode = "list"; first = true; render(); toast("A new day: fresh verse, word and journal page ✦")
-    }
-    setInterval(rollover, 30000); document.addEventListener("visibilitychange", () => { if (!document.hidden) rollover() });
-    carry(); hdr(); initCloud();
-    addEventListener("focusin", e => { if (/INPUT|TEXTAREA/.test(e.target.tagName)) $("#nav").style.display = "none" }); addEventListener("focusout", () => { $("#nav").style.display = "" });
-    if (HASBIB && !(S.pickv && S.pickv.d === TODAY)) { $("#view").innerHTML = '<p class="sub" style="margin-top:80px">Finding today’s verse…</p>'; nav(); prep().then(() => { vi = vIdx(); render() }) } else { nav(); render(); if (HASBIB) loadBible() }
-  </script>
-</body>
+// ---------- cloud sync (Firebase Auth + Firestore) ----------
+const FIREBASE_CONFIG={apiKey:"",authDomain:"",projectId:"",appId:""}; // paste your Firebase web config here (see README)
+let FB=null;
+const loadJS=u=>new Promise((ok,no)=>{const x=document.createElement("script");x.src=u;x.onload=ok;x.onerror=no;document.head.appendChild(x)});
+const hasData=()=>Object.keys(S.mem).length||Object.keys(S.learned).length||Object.keys(S.sent).length||Object.keys(S.act||{}).length||Object.values(S.entries).some(e=>e.text||e.title);
+function cloudPanel(){const h='<h3 class="sec">Cloud backup</h3><section class="panel">',l='<div class="lbl" style="text-shadow:none">';
+ if(!FIREBASE_CONFIG.apiKey)return h+l+'Sync is off. Add your Firebase settings (see the README) to back up your journal and use it on every device.</div></section>';
+ return h+(USER?l+'Synced as '+esc(USER.email||"you")+' ✓<br>Your journal and progress are backed up.</div><div class="row"><button class="btn" id="cout">Sign out</button></div>':l+'Sign in to back up your journal and use it on every device.</div><div class="row"><button class="btn pri" id="cin">Sign in with Google</button></div>')+'</section>'}
+const paintCloud=()=>{if(tab==="journal"&&jMode==="list")render()};
+async function initCloud(){if(!FIREBASE_CONFIG.apiKey)return;try{const b="https://www.gstatic.com/firebasejs/10.14.1/";await loadJS(b+"firebase-app-compat.js");await Promise.all([loadJS(b+"firebase-auth-compat.js"),loadJS(b+"firebase-firestore-compat.js")]);
+ firebase.initializeApp(FIREBASE_CONFIG);FB={auth:firebase.auth(),db:firebase.firestore()};
+ FB.auth.onAuthStateChanged(async u=>{USER=u;READY=false;if(u)await syncDown();READY=true;paintCloud()})}catch(e){toast("Cloud sync couldn’t load.")}}
+function signIn(){if(!FB)return toast("Cloud sync isn’t ready yet.");const pr=new firebase.auth.GoogleAuthProvider();FB.auth.signInWithPopup(pr).catch(e=>{if(e&&/popup/.test(e.code))FB.auth.signInWithRedirect(pr);else toast("Sign-in failed.")})}
+function rebuild(){VERSES.length=BASEV;WORDS.length=BASEW;(S.aiV||[]).forEach(x=>VERSES.push(x));(S.aiW||[]).forEach(x=>WORDS.push(x));vi=vIdx();wi=wDaily();render()}
+async function syncDown(){if(!FB||!USER)return;try{const had=hasData(),ref=FB.db.collection("users").doc(USER.uid);
+ const [sd,es]=await Promise.all([ref.collection("data").doc("state").get(),ref.collection("entries").get()]);let ch=false,took=false;
+ es.forEach(d=>{const r=d.data(),l=S.entries[d.id];if(!l||(r.u||0)>(l.u||0)){S.entries[d.id]={title:r.title||"",text:r.text||"",mood:r.mood==null?"":String(r.mood),u:r.u||0};ch=true}});
+ let linked=false;try{linked=localStorage.getItem("lumen.link")===USER.uid}catch(e){}
+ if(sd.exists){const r=sd.data();let take=!had||(linked&&(r.t||0)>(S._rt||0));
+  if(!take&&!linked)take=confirm("Cloud data found for this account.\n\nOK = use the cloud data on this device\nCancel = replace the cloud with this device’s data");
+  if(take){const o=JSON.parse(r.json);Object.keys(o).forEach(k=>S[k]=o[k]);S._t=r.t;S._rt=r.t;ch=took=true}}
+ try{localStorage.setItem("lumen.link",USER.uid)}catch(e){}
+ if(ch){saveLocal();rebuild()}
+ READY=true;await push(took)}catch(e){toast("Sync problem. Check your Firebase rules and settings.")}}
+async function push(noState){if(!FB||!USER||!READY)return;try{const t0=Date.now(),ref=FB.db.collection("users").doc(USER.uid),Wr=[];
+ if(!noState){const o={};Object.keys(S).forEach(k=>{if(!["entries","_t","_rt"].includes(k))o[k]=S[k]});S._t=S._t||t0;Wr.push([ref.collection("data").doc("state"),{json:JSON.stringify(o),t:S._t}])}
+ Object.keys(S.entries).forEach(k=>{const e=S.entries[k];if(!(e.text||e.title))return;e.u=e.u||Date.parse(k+"T12:00");if(e.u>PE)Wr.push([ref.collection("entries").doc(k),{title:e.title||"",text:e.text||"",mood:e.mood==null?"":String(e.mood),u:e.u}])});
+ for(let i=0;i<Wr.length;i+=400){const bb=FB.db.batch();Wr.slice(i,i+400).forEach(w=>bb.set(w[0],w[1]));await bb.commit()}
+ PE=t0;try{localStorage.setItem("lumen.pe",PE)}catch(e){}if(!noState){S._rt=S._t;saveLocal()}}catch(e){toast("Sync failed. It will retry.")}}
+const queuePush=()=>{clearTimeout(QT);QT=setTimeout(()=>push(),1500)};
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&USER&&READY)syncDown()});
 
-</html>
+// ---------- events ----------
+function bind(){const on=(i,f)=>{const e=$(i);if(e)e.onclick=f};
+ $$("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
+ $$("[data-word]").forEach(b=>b.onclick=()=>{wi=+b.dataset.word;go("words")});
+ on("#snooze",()=>{S.dismissed=TODAY;save();render()});
+ on("#shuf",async()=>{const B=HASBIB?await loadBible():null;let i;if(B)i=randomBibleIdx();else{do{i=Math.floor(Math.random()*VERSES.length)}while(i===vIdx())}S.pickv={d:TODAY,i};vi=i;save();first=true;render()});
+ on("#say",()=>once("ld")||sing(VERSES[vIdx()][1],$("#vs")));on("#sayw",()=>speak(WORDS[wDaily()][0]));
+ $$(".tilt").forEach(a=>{a.onpointermove=e=>{const r=a.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;a.style.transform=`perspective(900px) rotateY(${x*10}deg) rotateX(${-y*8}deg)`};a.onpointerleave=()=>a.style.transform=""});
+ $$("[data-l]").forEach(b=>b.onclick=()=>{lvl=+b.dataset.l;shown={};tried=null;render()});
+ $$("[data-r]").forEach(b=>b.onclick=()=>{shown[b.dataset.r]=1;burstAt(b);render()});
+ $$("[data-v]").forEach(b=>b.onclick=()=>{vi=+b.dataset.v;shown={};tried=null;render();scrollTo({top:0,behavior:"smooth"})});
+ on("#rnd",async()=>{const B=await loadBible();vi=B?randomBibleIdx():Math.floor(Math.random()*VERSES.length);shown={};tried=null;render()});
+ on("#bgo",()=>{const B=BIB;if(!B)return;const b=+$("#bk").value,c=+$("#bc").value,v1=+$("#bv1").value,v2=Math.max(v1,+$("#bv2").value),ref=`${B.b[b]} ${c+1}:${v1+1}${v2>v1?"-"+(v2+1):""}`;vi=addVerse(ref,bibText(b,c,v1,v2));shown={};tried=null;render();scrollTo({top:0,behavior:"smooth"});toast("Passage ready ✦")});
+ on("#sayv",()=>{once("ld");lvl===3?speak(VERSES[vi][1],.85):sing(VERSES[vi][1],$("#vs"))});on("#retry",()=>{tried=null;render()});
+ on("#chk",()=>{const a=norm($("#rec").value),T=VERSES[vi][1].split(" "),pool=a.slice();let n=0;
+  const ok=T.map(w=>{const j=pool.indexOf(norm(w)[0]);if(j>-1){pool.splice(j,1);n++;return true}return false});tried={ok,n};
+  if(n===T.length&&!S.mem[vi]){S.mem[vi]=1;save();hit();toast("Word perfect — memorized!");render();burst(innerWidth/2,innerHeight/2.5);return}render()});
+ on("#mem",function(){S.mem[vi]?delete S.mem[vi]:S.mem[vi]=1;save();if(S.mem[vi]){hit();toast("Added to your memorized verses");burstAt(this)}render()});
+ $$("[data-w]").forEach(b=>b.onclick=()=>{wi=+b.dataset.w;S.wIdx=wi;save();render()});
+ on("#hear",()=>{once("hd");speak(WORDS[wi][0],.9,1)});on("#slow",syllables);
+ on("#mic",practiceWord);on("#mic2",practiceSentence);
+ on("#ssave",function(){const s=$("#sen").value.trim();if(!s)return toast("Write a sentence first.");S.sent[wi]=s;save();const ok=s.toLowerCase().includes(WORDS[wi][0].slice(0,5));hit();toast(ok?"Sentence saved ✦":"Saved — try using the word itself.");if(ok)burstAt(this)});
+ on("#learn",function(){S.learned[wi]?delete S.learned[wi]:S.learned[wi]=1;save();if(S.learned[wi]){burstAt(this);hit();toast("Word mastered!")}render()});
+ const jt=$("#jt");if(jt){jt.oninput=()=>{ent(jKey).text=jt.value;ent(jKey).u=Date.now();if(jKey===TODAY&&S.jd!==TODAY&&jt.value.trim()){S.jd=TODAY;hit()}save();$("#sv").textContent="Saved ✓"};$("#jtitle").oninput=e=>{ent(jKey).title=e.target.value;ent(jKey).u=Date.now();save()}}
+ $$("[data-m]").forEach(b=>b.onclick=()=>{ent(jKey).mood=b.dataset.m;ent(jKey).u=Date.now();save();render()});
+ on("#back",()=>{jMode="list";render()});on("#newe",()=>{jAI=null;jKey=TODAY;jMode="edit";render()});on("#wr",()=>{go("journal");jKey=TODAY;jMode="edit";render()});
+ on("#vai",function(){aiVerse(($("#vtheme").value||"").trim(),this)});on("#wai",function(){aiWord(($("#wtheme").value||"").trim(),this)});
+ on("#aiPump",()=>aiDiary("pump"));on("#aiComfort",()=>aiDiary("comfort"));on("#aiMatch",()=>aiDiary("match"));bindAI();
+ const wq=$("#wq");if(wq)wq.oninput=async()=>{const L=await loadLex(),q=wq.value.trim().toLowerCase(),box=$("#wres");if(!L||!box)return;if(q.length<2){box.innerHTML="";return}
+  const m=[];for(let i=0;i<L.length&&m.length<12;i++)if(L[i][0].startsWith(q))m.push(i);for(let i=0;i<L.length&&m.length<12;i++)if(!L[i][0].startsWith(q)&&L[i][0].includes(q))m.push(i);
+  box.innerHTML=m.length?m.map(i=>`<button class="chip" data-lx="${i}">${esc(L[i][0])}</button>`).join(""):'<span class="lbl">No match in the word list.</span>';
+  $$("[data-lx]").forEach(b=>b.onclick=()=>{const k=addWord(L[+b.dataset.lx]);if(k>=0){wi=k;S.wIdx=k;render();scrollTo({top:0,behavior:"smooth"})}})};
+ fillBrowse();
+ on("#cin",signIn);on("#cout",()=>FB&&FB.auth.signOut());
+ bindEnts();$$("[data-h]").forEach(i=>i.onclick=()=>toast(i.dataset.h));
+ on("#shufw",async()=>{const L=HASLEX?await loadLex():null;let i;if(L)i=randomLexIdx();else{do{i=Math.floor(Math.random()*WORDS.length)}while(i===wDaily())}S.pickw={d:TODAY,i};wi=i;save();render()});
+ on("#wrnd",async()=>{const L=HASLEX?await loadLex():null;if(L)wi=randomLexIdx();else{let i;do{i=Math.floor(Math.random()*WORDS.length)}while(i===wi);wi=i}S.wIdx=wi;save();render()});
+ const q=$("#q");if(q)q.oninput=()=>{jq=q.value;$("#list").innerHTML=listHtml();bindEnts()};
+ const add=()=>{const i=$("#nt"),x=i.value.trim();if(!x)return;tasks().push({t:x,d:false});save();render()};on("#at",add);const nt=$("#nt");if(nt)nt.onkeydown=e=>{if(e.key==="Enter")add()};
+ $$("[data-k]").forEach(c=>c.onchange=()=>{tasks()[+c.dataset.k].d=c.checked;save();if(c.checked){hit();burstAt(c)}setTimeout(render,250)});
+ $$("[data-x]").forEach(b=>b.onclick=()=>{tasks().splice(+b.dataset.x,1);save();render()});
+ const rt=$("#rt");if(rt)rt.onchange=()=>{S.remind=rt.value||"20:00";save();toast("Reminder set for "+S.remind)};
+ on("#notif",()=>{if(!("Notification" in window))return toast("Notifications aren’t supported here.");Notification.requestPermission().then(p=>toast(p==="granted"?"Notifications on while JTrilight is open":"Notifications blocked"))})}
+setInterval(()=>{const n=new Date().toTimeString().slice(0,5);if(n===S.remind&&!(entry().text||"").trim()&&"Notification" in window&&Notification.permission==="granted"&&S.notified!==TODAY){S.notified=TODAY;save();try{new Notification("JTrilight",{body:"Light a candle — take a minute to log your day."})}catch(e){}}},30000);
+function carry(){const q=new Date();q.setDate(q.getDate()-1);const y=S.tasks[dkey(q)];if(y&&!S.tasks[TODAY]){S.tasks[TODAY]=y.filter(x=>!x.d).map(x=>({t:x.t,d:false}));save()}}
+async function rollover(){const n=dkey(new Date());if(n===TODAY)return;TODAY=n;hdr();carry();await prep();vi=vIdx();wi=wDaily();shown={};tried=null;jAI=null;
+ if(tab==="journal"&&jMode==="edit")return;jKey=TODAY;if(tab==="journal")jMode="list";first=true;render();toast("A new day: fresh verse, word and journal page ✦")}
+setInterval(rollover,30000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)rollover()});
+carry();hdr();initCloud();
+addEventListener("focusin",e=>{if(/INPUT|TEXTAREA/.test(e.target.tagName))$("#nav").style.display="none"});addEventListener("focusout",()=>{$("#nav").style.display=""});
+if((HASBIB&&!(S.pickv&&S.pickv.d===TODAY))||(HASLEX&&!(S.pickw&&S.pickw.d===TODAY))){$("#view").innerHTML='<p class="sub" style="margin-top:80px">Finding today’s verse and word…</p>';nav();prep().then(()=>{vi=vIdx();wi=wDaily();render()})}else{nav();render();if(HASBIB)loadBible();if(HASLEX)loadLex()}
+</script></body></html>
