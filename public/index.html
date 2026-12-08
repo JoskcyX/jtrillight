@@ -41,11 +41,15 @@
       -webkit-text-size-adjust: 100%
     }
 
+    html {
+      background: var(--s0, #000)
+    }
+
     body {
       margin: 0;
       min-height: 100vh;
       min-height: 100dvh;
-      background: #000;
+      background: none;
       color: var(--txt);
       font: 400 .97rem/1.6 var(--sans);
       -webkit-font-smoothing: antialiased
@@ -53,11 +57,47 @@
 
     #fx {
       position: fixed;
-      inset: 0;
+      top: 0;
+      left: 0;
       width: 100%;
       height: 100%;
       pointer-events: none;
       z-index: 0
+    }
+
+    /* always-painted sky colour under the canvas: if a phone drops the canvas, the sky never goes black */
+    body::before {
+      content: "";
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: -1;
+      background: linear-gradient(180deg, var(--s0, #0d0f20), var(--s1, #241f55) 55%, var(--s2, #3a2f66))
+    }
+
+    .lite .grad {
+      animation: none;
+      filter: none;
+      background-position: 0 0
+    }
+
+    .lite .anim .w {
+      animation: none;
+      opacity: 1
+    }
+
+    .lite #view {
+      animation: none
+    }
+
+    .lite .panel {
+      box-shadow: none
+    }
+
+    .lite .bars.on i {
+      animation-duration: .9s
     }
 
     .wrap {
@@ -1024,7 +1064,7 @@
     let READY = false, USER = null, QT = 0, PE = 0; try { PE = +localStorage.getItem("lumen.pe") || 0 } catch (e) { }
     const saveLocal = () => { try { localStorage.setItem(KEY, JSON.stringify(S)) } catch (e) { } };
     const save = () => { if (READY && USER) S._t = Date.now(); saveLocal(); if (READY && USER) queuePush() };
-    const BASEV = VERSES.length, BASEW = WORDS.length;
+    const BASEV = VERSES.length, W0 = WORDS.slice(); let BASEW = WORDS.length, WLOADED = false;
     (S.aiV || []).forEach(x => VERSES.push(x)); (S.aiW || []).forEach(x => WORDS.push(x));
     const $ = s => document.querySelector(s), $$ = s => document.querySelectorAll(s);
     const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -1035,7 +1075,7 @@
       const pool = [...Array(n).keys()].filter(i => !seen.has(i)), i = pool[Math.floor(Math.random() * pool.length)]; seen.add(i); S["seen" + kind] = [...seen]; S[k] = { d: TODAY, i }; save(); return i
     }
     const BIBLE_URL = "kjv.json", HASBIB = !!(BIBLE_URL || window.KJV_GZ);
-    const vIdx = () => { const p = S.pickv; if (p && p.d === TODAY && p.i < VERSES.length) return p.i; return HASBIB ? 0 : dailyPick("v", VERSES.length) }, wDaily = () => dailyPick("w", WORDS.length);
+    const vIdx = () => { const p = S.pickv; if (p && p.d === TODAY && p.i < VERSES.length) return p.i; return HASBIB ? 0 : dailyPick("v", VERSES.length) }, wDaily = () => wPick();
     const hit = () => { S.act = S.act || {}; S.act[TODAY] = (S.act[TODAY] || 0) + 1; save() }, once = k => { if (S[k] !== TODAY) { S[k] = TODAY; hit() } };
     const toast = m => { const t = $("#toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("show"), 2600) };
     let tab = "today", lvl = 1, vi = vIdx(), wi = wDaily(), shown = {}, tried = null, first = true;
@@ -1045,7 +1085,14 @@
     $("#date").textContent = new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
 
     // ---------- living sky: real sun, real moon, real clock ----------
-    const cv = $("#fx"), cx = cv.getContext("2d"), RM = matchMedia("(prefers-reduced-motion:reduce)").matches, MOB = matchMedia("(hover:none)").matches, DPR = Math.min(devicePixelRatio || 1, MOB ? 1.5 : 2);
+    const cv = $("#fx"), cx = cv.getContext("2d") || document.createElement("canvas").getContext("2d"), RM = matchMedia("(prefers-reduced-motion:reduce)").matches, MOB = matchMedia("(hover:none)").matches;
+    // Quality tiers: 0 full, 1 lite (low-end phones: 1x resolution, fewer clouds, no twinkle/rays, 24fps), 2 still (one calm frame, no loop).
+    // Starts lite on weak devices and steps down by itself if the frame rate stays low.
+    const LOWDEV = MOB && !!((navigator.deviceMemory && navigator.deviceMemory <= 4) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) || (navigator.connection && navigator.connection.saveData));
+    let TIER = LOWDEV ? 1 : 0, DPR = 1, raf = 0, slow = 0, nF = 0, tF = 0, errs = 0, cssN = 0;
+    const STILL = () => RM || TIER >= 2, calcDPR = () => TIER >= 1 ? 1 : Math.min(devicePixelRatio || 1, MOB ? 1.5 : 2);
+    DPR = calcDPR(); if (TIER) document.documentElement.classList.add("lite");
+    function setTier(n) { TIER = n; document.documentElement.classList.toggle("lite", n >= 1); DPR = calcDPR(); size(true); kick() }
     let W, H, ST = [], CL = [], P = [], t = 0, sh = null, px = 0, py = 0, tx = 0, ty = 0, LW = 0, last = 0, preview = null, pv = -1, GEO = null;
     try { GEO = JSON.parse(localStorage.getItem("lumen.geo") || "null") } catch (e) { }
     const LAT = () => GEO ? GEO.lat : 7.4, LON = () => GEO ? GEO.lon : 3.9;
@@ -1073,19 +1120,27 @@
       e.innerHTML = new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" }) + `<br><small style="opacity:.85" title="Sunrise and sunset where you are">↑ ${f(d.rise)} · ↓ ${f(d.set)}</small>`; e.style.textAlign = "right"
     }
     function mkCloud(s) {
-      const c = document.createElement("canvas"); c.width = 270 * s; c.height = 120 * s; const g = c.getContext("2d"); g.fillStyle = "#fff"; g.shadowColor = "#fff"; g.shadowBlur = 14 * s;
-      [[45, 70, 30], [90, 54, 38], [140, 62, 34], [185, 70, 26], [115, 78, 32]].forEach(a => { g.beginPath(); g.arc(a[0] * s, a[1] * s, a[2] * s, 0, 6.3); g.fill() }); return c
+      const w = Math.round(270 * s), h = Math.round(120 * s), c = document.createElement("canvas"); c.width = w; c.height = h; const g = c.getContext("2d"); if (!g) return c;
+      [[45, 70, 30], [90, 54, 38], [140, 62, 34], [185, 70, 26], [115, 78, 32]].forEach(a => { const x = a[0] * s, y = a[1] * s, r = a[2] * s, gr = g.createRadialGradient(x, y, r * .35, x, y, r * 1.25); gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(.7, "rgba(255,255,255,.9)"); gr.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r * 1.25, 0, 6.3); g.fill() }); return c
     }
-    function size() {
-      W = innerWidth; H = innerHeight; cv.width = W * DPR; cv.height = H * DPR; cx.setTransform(DPR, 0, 0, DPR, 0, 0); if (W === LW) return; LW = W;
-      ST = Array.from({ length: MOB ? 110 : 170 }, () => ({ x: Math.random() * W, y: Math.random() * H * .9, r: Math.random() * 1.3 + .3, p: Math.random() * 6 }));
-      CL = Array.from({ length: MOB ? 5 : 7 }, () => { const s = .6 + Math.random() * .9; return { c: mkCloud(s), x: Math.random() * W, y: H * (.04 + Math.random() * .5), sp: .1 + s * .18, d: s } })
+    const rebuildSprites = () => { try { CL.forEach(c => { c.c = mkCloud(c.d) }) } catch (e) { } };
+    // The canvas is only re-allocated when the width changes or the screen gets taller than ever before. Mobile address-bar show/hide
+    // used to re-create (and blank) a full-screen canvas every few frames.
+    function size(force) {
+      const w = innerWidth, h = Math.max(innerHeight, w === LW ? H : 0), wc = w !== LW; if (!force && !wc && h === H) return; W = w; H = h; LW = w;
+      cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); cv.style.width = W + "px"; cv.style.height = H + "px"; cx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      if (wc || !ST.length) {
+        ST = Array.from({ length: TIER >= 1 ? 60 : MOB ? 110 : 170 }, () => ({ x: Math.random() * W, y: Math.random() * H * .9, r: Math.random() * 1.3 + .3, p: Math.random() * 6 }));
+        CL = Array.from({ length: TIER >= 2 ? 3 : TIER === 1 ? 4 : MOB ? 5 : 7 }, () => { const s = .6 + Math.random() * .9; return { c: mkCloud(s), x: Math.random() * W, y: H * (.04 + Math.random() * .5), sp: .1 + s * .18, d: s } })
+      }
+      else if (CL.length > (TIER >= 2 ? 3 : TIER === 1 ? 4 : 99)) CL.length = TIER >= 2 ? 3 : 4;
+      safePaint()
     }
-    addEventListener("resize", size); size();
+    let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(size, 120) }); size();
     addEventListener("pointermove", e => { tx = e.clientX / W - .5; ty = e.clientY / H - .5 });
     addEventListener("deviceorientation", e => { if (e.gamma != null) { tx = Math.max(-.5, Math.min(.5, e.gamma / 60)); ty = Math.max(-.5, Math.min(.5, (e.beta - 40) / 90)) } });
     addEventListener("pointerdown", e => { const g = e.target; if (g === document.body || g.id === "view" || g.classList.contains("wrap")) burst(e.clientX, e.clientY) });
-    function burst(x, y) { if (RM) return; for (let i = 0; i < 40; i++) { const a = Math.random() * 6.28, v = Math.random() * 5 + 2; P.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 2, l: 1, c: Math.random() < .5 ? "255,255,255" : "255,110,175" }) } }
+    function burst(x, y) { if (RM) return; for (let i = 0; i < 40; i++) { const a = Math.random() * 6.28, v = Math.random() * 5 + 2; P.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 2, l: 1, c: Math.random() < .5 ? "255,255,255" : "255,110,175" }) }; kick() }
     function drawMoon(x, y, r, ph, al) {
       cx.save(); cx.globalAlpha = al; cx.translate(x, y); const k = (1 - Math.cos(2 * Math.PI * ph)) / 2, gl = cx.createRadialGradient(0, 0, r * .6, 0, 0, r * 5);
       gl.addColorStop(0, `rgba(255,255,255,${.12 + .3 * k})`); gl.addColorStop(1, "rgba(255,255,255,0)"); cx.fillStyle = gl; cx.fillRect(-r * 5, -r * 5, r * 10, r * 10);
@@ -1093,33 +1148,45 @@
       const wax = ph < .5, c = Math.cos(2 * Math.PI * ph), g = cx.createRadialGradient(-r * .2, -r * .2, r * .1, 0, 0, r); g.addColorStop(0, "#fff"); g.addColorStop(1, "#cfd3df"); cx.fillStyle = g;
       cx.beginPath(); cx.arc(0, 0, r, -Math.PI / 2, Math.PI / 2, !wax); cx.ellipse(0, 0, Math.max(.01, r * Math.abs(c)), r, 0, Math.PI / 2, -Math.PI / 2, wax ? c > 0 : c < 0); cx.fill(); cx.restore()
     }
-    function frame(ts) {
-      if (ts && MOB && ts - last < 30) { requestAnimationFrame(frame); return } last = ts || 0; t += MOB ? .032 : .016; px += (tx - px) * .05; py += (ty - py) * .05;
+    function paint() {
+      t += MOB ? .032 : .016; px += (tx - px) * .05; py += (ty - py) * .05;
       const K = skyNow(), p = K.p, d = K.d, now = K.now, h = document.documentElement;
       if (h.dataset.ph !== K.name) { h.dataset.ph = K.name; $("#skyb").textContent = p.mo > .5 ? "☾" : "☀" }
+      if (!(cssN++ % 120)) { const rs = h.style; rs.setProperty("--s0", p.c[0]); rs.setProperty("--s1", p.c[1]); rs.setProperty("--s2", p.c[2]) }
       const g = cx.createLinearGradient(0, 0, 0, H); p.c.forEach((c, i) => g.addColorStop(i / 2, c)); cx.fillStyle = g; cx.fillRect(0, 0, W, H);
-      if (p.st > .01) ST.forEach(m => { cx.fillStyle = `rgba(255,255,255,${p.st * (.2 + .75 * Math.abs(Math.sin(t * 1.2 + m.p)))})`; cx.beginPath(); cx.arc(m.x + px * 10 * m.r, m.y + py * 6 * m.r, m.r, 0, 6.3); cx.fill() });
+      if (p.st > .01) { if (TIER >= 1) { cx.fillStyle = `rgba(255,255,255,${p.st * .7})`; ST.forEach(m => cx.fillRect(m.x, m.y, m.r * 1.6, m.r * 1.6)) } else ST.forEach(m => { cx.fillStyle = `rgba(255,255,255,${p.st * (.2 + .75 * Math.abs(Math.sin(t * 1.2 + m.p)))})`; cx.beginPath(); cx.arc(m.x + px * 10 * m.r, m.y + py * 6 * m.r, m.r, 0, 6.3); cx.fill() }) }
       if (p.sun > .02) {
         const pr = Math.max(-.12, Math.min(1.12, (now - d.rise) / (d.set - d.rise))), sx = W * (.1 + .8 * pr) - px * 30, sy = H * (.68 - .55 * Math.sin(Math.PI * pr)) - py * 20, low = 1 - Math.max(0, Math.sin(Math.PI * pr));
         cx.globalAlpha = p.sun; const gl = cx.createRadialGradient(sx, sy, 0, sx, sy, 300); gl.addColorStop(0, "rgba(255,252,235,.95)"); gl.addColorStop(.12, `rgba(255,${Math.round(236 - 50 * low)},${Math.round(190 - 60 * low)},.6)`); gl.addColorStop(1, "rgba(255,190,160,0)");
         cx.fillStyle = gl; cx.fillRect(sx - 300, sy - 300, 600, 600);
-        cx.save(); cx.translate(sx, sy); cx.rotate(t * .05); cx.fillStyle = "rgba(255,255,255,.07)"; for (let i = 0; i < 10; i++) { cx.rotate(.628); cx.beginPath(); cx.moveTo(0, 0); cx.lineTo(900, -60); cx.lineTo(900, 60); cx.fill() } cx.restore();
+        if (TIER < 1) { cx.save(); cx.translate(sx, sy); cx.rotate(t * .05); cx.fillStyle = "rgba(255,255,255,.07)"; for (let i = 0; i < 10; i++) { cx.rotate(.628); cx.beginPath(); cx.moveTo(0, 0); cx.lineTo(900, -60); cx.lineTo(900, 60); cx.fill() } cx.restore() }
         cx.fillStyle = `rgb(255,${Math.round(253 - 50 * low)},${Math.round(242 - 100 * low)})`; cx.beginPath(); cx.arc(sx, sy, 40 + 14 * low, 0, 6.3); cx.fill(); cx.globalAlpha = 1
       }
       if (p.mo > .02) { const nl = 864e5 - (d.set - d.rise); let f = now > d.set ? (now - d.set) / nl : now < d.rise ? (now + 864e5 - d.set) / nl : .5; f = Math.max(0, Math.min(1, f)); drawMoon(W * (.12 + .76 * f) - px * 20, H * (.46 - .34 * Math.sin(Math.PI * f)) - py * 14, 36, moonPh(now), p.mo) }
       CL.forEach(c => { c.x += c.sp; if (c.x > W + 20) c.x = -300; cx.globalAlpha = p.cl; cx.drawImage(c.c, c.x + px * 40 * c.d, c.y + py * 20 * c.d) }); cx.globalAlpha = 1;
-      if (p.mo > .8 && !sh && !RM && Math.random() < .005) sh = { x: Math.random() * W * .8, y: Math.random() * H * .3, l: 1 };
+      if (p.mo > .8 && !sh && !RM && TIER < 1 && Math.random() < .005) sh = { x: Math.random() * W * .8, y: Math.random() * H * .3, l: 1 };
       if (sh) { cx.strokeStyle = `rgba(255,255,255,${sh.l})`; cx.lineWidth = 1.5; cx.beginPath(); cx.moveTo(sh.x, sh.y); cx.lineTo(sh.x - 70, sh.y - 35); cx.stroke(); sh.x += 9; sh.y += 4.5; sh.l -= .022; if (sh.l <= 0) sh = null }
       P = P.filter(q => q.l > 0); P.forEach(q => { q.x += q.vx; q.y += q.vy; q.vy += .14; q.l -= .018; cx.fillStyle = `rgba(${q.c},${q.l})`; cx.beginPath(); cx.arc(q.x, q.y, 2.2 * q.l + .6, 0, 6.3); cx.fill() });
-      if (!RM || P.length) requestAnimationFrame(frame)
     }
-    frame();
+    function safePaint() { try { paint(); errs = 0 } catch (e) { if (++errs >= 3 && TIER < 2) { errs = 0; setTier(2) } } }
+    // One frame loop that can never die: errors are caught, it pauses when hidden, and the watchdog lowers quality if the phone struggles.
+    function kick() { if (!raf && !document.hidden) raf = requestAnimationFrame(frame) }
+    function frame(ts) {
+      raf = 0; if (typeof ts !== "number") { safePaint(); return }
+      const gap = TIER === 1 ? 40 : MOB ? 30 : 0; if (ts - last < gap) { kick(); return }
+      if (last && ts - last < 1000) { tF += ts - last; if (++nF >= 50) { const avg = tF / nF; nF = 0; tF = 0; slow = avg > (TIER ? 110 : 70) ? slow + 1 : 0; if (slow >= 2 && TIER < 2) { slow = 0; last = ts; setTier(TIER + 1); return } } }
+      last = ts; safePaint(); if (!STILL() || P.length) kick()
+    }
+    const wake = () => { last = 0; nF = 0; tF = 0; rebuildSprites(); size(true); kick() };
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) wake() }); addEventListener("pageshow", wake);
+    cv.addEventListener("contextlost", e => e.preventDefault()); cv.addEventListener("contextrestored", wake);
+    setInterval(() => { if (STILL() && !document.hidden) safePaint() }, 6e4); kick();
     $("#skyb").onclick = () => {
       if (window.DeviceOrientationEvent && DeviceOrientationEvent.requestPermission && !window.tiltAsked) { window.tiltAsked = 1; DeviceOrientationEvent.requestPermission().catch(() => { }) }
       const d = sunDay(Date.now()), m = 6e4, L = [["dawn", d.rise + 15 * m], ["midday", d.tr], ["sunset", d.set - 8 * m], ["night", d.tr + 600 * m]]; pv = (pv + 1) % 5;
-      if (pv === 4) { preview = null; toast("Back to the live sky") } else { preview = L[pv][1]; toast("Previewing " + L[pv][0] + " · tap again") } if (RM) frame()
+      if (pv === 4) { preview = null; toast("Back to the live sky") } else { preview = L[pv][1]; toast("Previewing " + L[pv][0] + " · tap again") } if (STILL()) frame()
     };
-    const burstAt = el => { const r = el.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2); if (RM) frame() };
+    const burstAt = el => { const r = el.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2); if (STILL()) kick() };
 
     // ---------- helpers ----------
     let spkT; function speak(txt, rate = .9, bars) {
@@ -1168,12 +1235,12 @@
 
     function today(v) {
       const [ref, txt] = VERSES[vIdx()], w = WORDS[wDaily()], ts = tasks(), need = !(entry().text || "").trim(), yk = (() => { const q = new Date(); q.setDate(q.getDate() - 1); return dkey(q) })(), ye = S.entries[yk], yPanel = ye && (ye.text || "").trim() ? `<section class="panel"><div class="meta">Yesterday’s page · kept safe</div><strong style="display:block;margin-top:4px">${esc(ttl(ye))}</strong><p class="lbl" style="margin:4px 0 0;text-shadow:none">${esc(ye.text.trim().slice(0, 140))}${ye.text.trim().length > 140 ? "…" : ""}</p><div class="row"><button class="btn" data-e="${yk}">Read yesterday</button></div></section>` : "";
-      v.innerHTML = `<h1 class="h1">${hr < 12 ? "Good morning." : hr < 18 ? "Good afternoon." : "Good evening."}<br><span class="grad">${hr >= 19 || hr < 5 ? "Here’s tonight’s light." : "Here’s today’s light."}</span></h1><p class="sub">A fresh verse and word, picked at random just for today.</p>
+      v.innerHTML = `<h1 class="h1">${hr < 12 ? "Good morning." : hr < 18 ? "Good afternoon." : "Good evening."}<br><span class="grad">${hr >= 19 || hr < 5 ? "Here’s tonight’s light." : "Here’s today’s light."}</span></h1><p class="sub">A fresh verse and a harder word, just for today.</p>
  ${need && new Date().toTimeString().slice(0, 5) >= S.remind && S.dismissed !== TODAY ? `<div class="banner"><div><b>Time to log your day</b><div class="lbl">A few lines is all it takes.</div></div><div style="display:flex;gap:8px"><button class="btn pri" id="wr">Write</button><button class="btn" id="snooze">Later</button></div></div>` : ""}
  <section class="panel"><div class="meta">${esc(ref)}</div><p class="verse ${first ? "anim" : ""}" id="vs">${wspans(txt, first)}</p><div class="row"><button class="btn pri" data-go="verse">Memorize</button><button class="btn" id="say">♪ Listen</button><button class="btn" id="shuf">Another verse</button></div></section>
  ${yPanel}<section class="panel"><div class="top"><div><div class="big">${streak()}</div><div class="lbl">day streak</div></div><div><div class="big s">${best()}</div><div class="lbl">longest streak</div></div></div>${heat()}<div class="legend">Less <i></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i> More</div></section>
- <section class="panel stats">${ring(Object.keys(S.mem).length, Math.ceil((Object.keys(S.mem).length + 1) / 10) * 10, "verses learned", "#ffffff")}${ring(Object.keys(S.learned).length, WORDS.length, "words mastered", "#ff5fa2")}</section>
- <section class="panel"><div class="meta">Word of the day</div><div class="word">${w[0]}</div><div class="syl">${syl(w)}</div><p style="margin:0">${w[3]}</p><div class="row"><button class="btn pri" data-word="${wDaily()}">Practice it</button><button class="btn" id="sayw">♪ Hear it</button><button class="btn" id="shufw">Another word</button></div></section>
+ <section class="panel stats">${ring(Object.keys(S.mem).length, Math.ceil((Object.keys(S.mem).length + 1) / 10) * 10, "verses learned", "#ffffff")}${ring(Object.keys(S.learned).length, Math.ceil((Object.keys(S.learned).length + 1) / 10) * 10, "words mastered", "#ff5fa2")}</section>
+ <section class="panel"><div class="meta">Word of the day${w[5] ? " · " + esc(w[5]) : ""}</div><div class="word">${w[0]}</div><div class="syl">${syl(w)}</div><p style="margin:0">${w[3]}</p><div class="row"><button class="btn pri" data-word="${wDaily()}">Practice it</button><button class="btn" id="sayw">♪ Hear it</button><button class="btn" id="shufw">Another word</button></div></section>
  <h3 class="sec">Today’s to-do</h3><section class="panel"><div class="lbl">${ts.length ? ts.filter(x => !x.d).length + " still open" : "Nothing planned yet."}</div>${taskList()}${taskAdd()}</section>`
     }
     function verse(v) {
@@ -1194,10 +1261,10 @@
     }
 
     function words(v) {
-      const w = WORDS[wi], sent = S.sent[wi] || "", lr = !!S.learned[wi];
+      const w = WORDS[wi] || WORDS[0], sent = S.sent[wi] || "", lr = !!S.learned[wi];
       v.innerHTML = `<h1 class="h1 sm">Learn it.<br><span class="grad">Say it well.</span></h1>
- <section class="panel"><div class="meta">${w[2]} · ${lr ? "Mastered ✓" : "Learning"}</div><div class="word">${w[0]}</div><div class="syl">${syl(w)}</div><div class="bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
- <p style="margin:6px 0">${w[3]}</p><p class="ex">“${w[4]}”</p>
+ <section class="panel"><div class="meta">${w[2]} · ${lr ? "Mastered ✓" : "Learning"}${w[5] ? " · " + esc(w[5]) : ""}</div><div class="word">${w[0]}</div><div class="syl">${syl(w)}</div><div class="bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+ <p style="margin:6px 0">${w[3]}</p>${w[4] ? `<p class="ex">“${w[4]}”</p>` : ""}
  <div class="row"><button class="btn pri" id="hear">♪ Hear it</button><button class="btn" id="slow">Syllables</button></div></section>
  <section class="panel"><div class="meta">Speaking practice</div><h3 style="font:600 1.05rem var(--sans);margin:6px 0 2px">Say the word</h3><p class="lbl" style="margin:0 0 12px;text-shadow:none">Listen first, tap the mic, then say “${w[0]}”. Three good tries lock it in.</p>
  <div style="display:flex;align-items:center;gap:16px"><button class="mic" id="mic" aria-label="Tap to speak"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button><div><div class="dots">${[0, 1, 2].map(i => `<i class="${i < ((S.say && S.say[wi]) || 0) ? "on" : ""}"></i>`).join("")}</div><div class="lbl" id="fbw" style="text-shadow:none">Tap the mic to start.</div></div></div>
@@ -1205,8 +1272,13 @@
  <div class="row" style="margin-top:8px"><button class="btn" id="mic2">● Read it aloud</button></div><div class="lbl" id="fbs" style="text-shadow:none;margin-top:8px"></div></section>
  <h3 class="sec">Discover with AI</h3><div class="add"><input type="text" id="wtheme" placeholder="Theme (optional): courage, nature…"><button class="btn pri" id="wai">✦ AI word</button></div><h3 class="sec">Use it in a sentence</h3><textarea id="sen" rows="3" placeholder="Today I…">${esc(sent)}</textarea>
  <div class="row"><button class="btn pri" id="ssave">Save sentence</button><button class="btn ${lr ? "" : "pri"}" id="learn">${lr ? "Unmark mastered" : "I’ve mastered it"}</button></div>
- <div class="row"><button class="btn" id="wrnd">Surprise me with a word</button></div><h3 class="sec">All words</h3><div class="chips">${WORDS.map((x, i) => `<button class="chip ${i === wi ? "on" : ""} ${S.learned[i] ? "done" : ""}" data-w="${i}">${x[0]}</button>`).join("")}</div>`
+ <div class="row"><button class="btn" id="wrnd">Surprise me with a word</button></div><h3 class="sec">Find a word</h3><input type="text" id="wsearch" placeholder="Search ${WORDS.length.toLocaleString()} words…" autocomplete="off" autocapitalize="off" spellcheck="false"><div class="chips" id="wchips">${wchips("")}</div>`
     }
+    function wchips(q) {
+      q = (q || "").trim().toLowerCase(); let ids = []; if (q) { for (let i = 0; i < WORDS.length && ids.length < 40; i++)if (WORDS[i][0].includes(q)) ids.push(i) } else ids = [...new Set([wi, wDaily(), ...Object.keys(S.learned).map(Number), ...(S.recentW || [])])].filter(i => WORDS[i]).slice(0, 40);
+      return ids.map(i => `<button class="chip ${i === wi ? "on" : ""} ${S.learned[i] ? "done" : ""}" data-w="${i}">${esc(WORDS[i][0])}</button>`).join("") || '<span class="lbl">No match.</span>'
+    }
+    function bindW() { $$("[data-w]").forEach(b => b.onclick = () => { wi = +b.dataset.w; S.wIdx = wi; S.recentW = [wi].concat((S.recentW || []).filter(x => x !== wi)).slice(0, 12); save(); render() }) }
 
     function listHtml() {
       const q = jq.toLowerCase(), keys = Object.keys(S.entries).filter(k => { const e = S.entries[k]; return (e.text || e.title) && (!q || (ttl(e) + " " + e.text).toLowerCase().includes(q)) }).sort().reverse(); let h = "", cur = "";
@@ -1316,7 +1388,7 @@
       },
         s => { if (BAD.includes(s)) err = true; micUI("mic", "fbw", s); if (s === "idle" && !err && !done) { done = true; f.textContent = got ? `I heard “${got}” — not quite. Listen once more and retry.` : "I didn’t catch that. Tap the mic and try again." } })
     }
-    const sentTarget = () => (S.sent[wi] || WORDS[wi][4]).trim();
+    const sentTarget = () => (S.sent[wi] || WORDS[wi][4] || WORDS[wi][0] + ": " + WORDS[wi][3]).trim();
     function sentHtml(tk, heard, fin) {
       const H = nz(heard).split(" ").filter(Boolean), used = H.map(() => false); let ok = 0;
       const html = tk.map(w => {
@@ -1331,6 +1403,42 @@
     }
 
     // ---------- the whole KJV Bible ----------
+    // ---------- words: bundled list of harder words (words.json) + live dictionary look-up ----------
+    function dayNow() { return Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 864e5) }
+    let _perm = null; function wPerm() {
+      const n = BASEW; if (_perm && _perm.length === n) return _perm; const a = [...Array(n).keys()]; let s = 20261208; const r = () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 };
+      for (let i = n - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1));[a[i], a[j]] = [a[j], a[i]] } return _perm = a
+    }
+    function wPick() {
+      const p = S.pickw; if (p && p.d === TODAY && (p.L || !WLOADED) && WORDS[p.i] && WORDS[p.i][0] === p.n) return p.i;
+      if (!WLOADED) return dayNow() % BASEW; const pm = wPerm(), i = pm[dayNow() % pm.length]; S.pickw = { d: TODAY, i, n: WORDS[i][0], L: 1 }; save(); return i
+    }
+    function migrateW() {
+      const old = S.wbase == null ? W0.length : S.wbase, d = BASEW - old; S.wbase = BASEW; if (!d) return; const sh = i => +i >= old ? +i + d : +i;
+      ["learned", "sent", "say"].forEach(k => { const o = S[k]; if (!o) return; const n = {}; Object.keys(o).forEach(i => { n[sh(i)] = o[i] }); S[k] = n });
+      if (Array.isArray(S.seenw)) S.seenw = S.seenw.map(sh); if (Array.isArray(S.recentW)) S.recentW = S.recentW.map(sh); if (S.wIdx != null) S.wIdx = sh(S.wIdx); S.pickw = null; save()
+    }
+    function applyDw(w, d) { if (d.def) w[3] = d.def; if (d.ex && !w[4]) w[4] = d.ex; if (d.ipa) w[5] = d.ipa }
+    async function loadWords() {
+      if (WLOADED) return; try {
+        const c = new AbortController(), t = setTimeout(() => c.abort(), 5000), r = await fetch("words.json", { signal: c.signal }); clearTimeout(t); if (!r.ok) throw 0; const j = await r.json();
+        if (!Array.isArray(j) || j.length < 50) throw 0; const have = new Set(W0.map(x => x[0])); WORDS.length = 0; W0.forEach(x => WORDS.push(x));
+        j.forEach(x => { if (Array.isArray(x) && x[0] && x[3] && !have.has(x[0])) WORDS.push([x[0], x[1] || x[0].toUpperCase(), x[2] || "", x[3], x[4] || ""]) });
+        BASEW = WORDS.length; WLOADED = true; _perm = null; migrateW(); (S.aiW || []).forEach(x => WORDS.push(x));
+        const d = S.dw; if (d && d.d === TODAY) { const w = WORDS.find(x => x[0] === d.n); if (w) applyDw(w, d) }
+      } catch (e) { }
+    }
+    // Today's word is also looked up live in the free Dictionary API (Wiktionary based) for a better definition, example and IPA.
+    async function enrichToday() {
+      try {
+        const i = wDaily(), w = WORDS[i]; if (!w || (S.dw && S.dw.d === TODAY && S.dw.n === w[0])) return;
+        const c = new AbortController(), t = setTimeout(() => c.abort(), 6000), r = await fetch("https://api.dictionaryapi.dev/api/v2/entries/en/" + encodeURIComponent(w[0]), { signal: c.signal }); clearTimeout(t); if (!r.ok) return;
+        const j = await r.json(), ms = [].concat(...j.map(e => e.meanings || [])), m = ms.find(x => x.partOfSpeech === w[2]) || ms[0]; if (!m) return;
+        const ds = m.definitions || [], d0 = ds[0], ex = (ds.find(x => x.example) || {}).example || "", ipa = (j.map(e => e.phonetic || ((e.phonetics || []).find(p => p.text) || {}).text).find(Boolean)) || "";
+        const o = { d: TODAY, n: w[0], def: d0 && d0.definition ? clean(d0.definition).slice(0, 200) : "", ex: ex ? clean(ex) : "", ipa: clean(ipa) }; S.dw = o; save(); applyDw(w, o);
+        if (wDaily() === i && (tab === "today" || (tab === "words" && wi === i)) && !document.activeElement.matches("input,textarea")) render()
+      } catch (e) { }
+    }
     let BIB = null, BIBP = null;
     async function loadBible() {
       if (BIB) return BIB; if (BIBP) return BIBP;
@@ -1370,15 +1478,7 @@
     }
 
     // ---------- cloud sync (Firebase Auth + Firestore) ----------
-    const FIREBASE_CONFIG = {
-      apiKey: "AIzaSyBCVkCkrnk9CocAE6-Yc-ycx5vzn0_pwZM",
-      authDomain: "jtrillight.firebaseapp.com",
-      projectId: "jtrillight",
-      storageBucket: "jtrillight.firebasestorage.app",
-      messagingSenderId: "367864227239",
-      appId: "1:367864227239:web:01a418b07f31c84cf6c282",
-      measurementId: "G-CMW11YM9PG"
-    }; // paste your Firebase web config here (see README)
+    const FIREBASE_CONFIG = { apiKey: "AIzaSyBCVkCkrnk9CocAE6-Yc-ycx5vzn0_pwZM", authDomain: "jtrillight.firebaseapp.com", projectId: "jtrillightB.b.", appId: ":367864227239:web:01a418b07f31c84cf6c282" }; // paste your Firebase web config here (see README)
     let FB = null;
     const loadJS = u => new Promise((ok, no) => { const x = document.createElement("script"); x.src = u; x.onload = ok; x.onerror = no; document.head.appendChild(x) });
     const hasData = () => Object.keys(S.mem).length || Object.keys(S.learned).length || Object.keys(S.sent).length || Object.keys(S.act || {}).length || Object.values(S.entries).some(e => e.text || e.title);
@@ -1396,7 +1496,7 @@
       } catch (e) { toast("Cloud sync couldn’t load.") }
     }
     function signIn() { if (!FB) return toast("Cloud sync isn’t ready yet."); const pr = new firebase.auth.GoogleAuthProvider(); FB.auth.signInWithPopup(pr).catch(e => { if (e && /popup/.test(e.code)) FB.auth.signInWithRedirect(pr); else toast("Sign-in failed.") }) }
-    function rebuild() { VERSES.length = BASEV; WORDS.length = BASEW; (S.aiV || []).forEach(x => VERSES.push(x)); (S.aiW || []).forEach(x => WORDS.push(x)); vi = vIdx(); wi = wDaily(); render() }
+    function rebuild() { if (WLOADED) migrateW(); VERSES.length = BASEV; WORDS.length = BASEW; (S.aiV || []).forEach(x => VERSES.push(x)); (S.aiW || []).forEach(x => WORDS.push(x)); vi = vIdx(); wi = wDaily(); render() }
     async function syncDown() {
       if (!FB || !USER) return; try {
         const had = hasData(), ref = FB.db.collection("users").doc(USER.uid);
@@ -1446,7 +1546,7 @@
         if (n === T.length && !S.mem[vi]) { S.mem[vi] = 1; save(); hit(); toast("Word perfect — memorized!"); render(); burst(innerWidth / 2, innerHeight / 2.5); return } render()
       });
       on("#mem", function () { S.mem[vi] ? delete S.mem[vi] : S.mem[vi] = 1; save(); if (S.mem[vi]) { hit(); toast("Added to your memorized verses"); burstAt(this) } render() });
-      $$("[data-w]").forEach(b => b.onclick = () => { wi = +b.dataset.w; S.wIdx = wi; save(); render() });
+      bindW(); { const ws = $("#wsearch"); if (ws) ws.oninput = () => { $("#wchips").innerHTML = wchips(ws.value); bindW() } }
       on("#hear", () => { once("hd"); speak(WORDS[wi][0], .9, 1) }); on("#slow", syllables);
       on("#mic", practiceWord); on("#mic2", practiceSentence);
       on("#ssave", function () { const s = $("#sen").value.trim(); if (!s) return toast("Write a sentence first."); S.sent[wi] = s; save(); const ok = s.toLowerCase().includes(WORDS[wi][0].slice(0, 5)); hit(); toast(ok ? "Sentence saved ✦" : "Saved — try using the word itself."); if (ok) burstAt(this) });
@@ -1459,7 +1559,7 @@
       fillBrowse();
       on("#cin", signIn); on("#cout", () => FB && FB.auth.signOut());
       bindEnts(); $$("[data-h]").forEach(i => i.onclick = () => toast(i.dataset.h));
-      on("#shufw", () => { let i; do { i = Math.floor(Math.random() * WORDS.length) } while (i === wDaily()); S.pickw = { d: TODAY, i }; (S.seenw = S.seenw || []).push(i); wi = i; save(); render() });
+      on("#shufw", () => { let i; do { i = Math.floor(Math.random() * WORDS.length) } while (i === wDaily()); S.pickw = { d: TODAY, i, n: WORDS[i][0], L: WLOADED ? 1 : 0 }; (S.seenw = (S.seenw || []).slice(-400)).push(i); wi = i; save(); render() });
       on("#wrnd", () => { let i; do { i = Math.floor(Math.random() * WORDS.length) } while (i === wi); wi = i; render() });
       const q = $("#q"); if (q) q.oninput = () => { jq = q.value; $("#list").innerHTML = listHtml(); bindEnts() };
       const add = () => { const i = $("#nt"), x = i.value.trim(); if (!x) return; tasks().push({ t: x, d: false }); save(); render() }; on("#at", add); const nt = $("#nt"); if (nt) nt.onkeydown = e => { if (e.key === "Enter") add() };
@@ -1472,12 +1572,15 @@
     function carry() { const q = new Date(); q.setDate(q.getDate() - 1); const y = S.tasks[dkey(q)]; if (y && !S.tasks[TODAY]) { S.tasks[TODAY] = y.filter(x => !x.d).map(x => ({ t: x.t, d: false })); save() } }
     async function rollover() {
       const n = dkey(new Date()); if (n === TODAY) return; TODAY = n; hdr(); carry(); await prep(); vi = vIdx(); wi = wDaily(); shown = {}; tried = null; jAI = null;
-      if (tab === "journal" && jMode === "edit") return; jKey = TODAY; if (tab === "journal") jMode = "list"; first = true; render(); toast("A new day: fresh verse, word and journal page ✦")
+      if (tab === "journal" && jMode === "edit") return; jKey = TODAY; if (tab === "journal") jMode = "list"; first = true; render(); toast("A new day: fresh verse, word and journal page ✦"); enrichToday()
     }
     setInterval(rollover, 30000); document.addEventListener("visibilitychange", () => { if (!document.hidden) rollover() });
     carry(); hdr(); initCloud();
     addEventListener("focusin", e => { if (/INPUT|TEXTAREA/.test(e.target.tagName)) $("#nav").style.display = "none" }); addEventListener("focusout", () => { $("#nav").style.display = "" });
-    if (HASBIB && !(S.pickv && S.pickv.d === TODAY)) { $("#view").innerHTML = '<p class="sub" style="margin-top:80px">Finding today’s verse…</p>'; nav(); prep().then(() => { vi = vIdx(); render() }) } else { nav(); render(); if (HASBIB) loadBible() }
+    (async () => {
+      const needV = HASBIB && !(S.pickv && S.pickv.d === TODAY); nav(); $("#view").innerHTML = '<p class="sub" style="margin-top:80px">Finding today’s verse and word…</p>';
+      await Promise.all([needV ? prep() : 0, loadWords()]); vi = vIdx(); wi = wDaily(); render(); if (HASBIB && !needV) loadBible(); enrichToday()
+    })();
   </script>
 </body>
 

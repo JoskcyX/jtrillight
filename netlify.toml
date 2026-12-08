@@ -2,9 +2,14 @@
   publish = "public"
   functions = "netlify/functions"
 
+[build.environment]
+  # Netlify's secrets scan fails the deploy if the VALUE of an environment variable appears in your code or build output.
+  # These four are not secrets, and their values legitimately appear in the site:
+  #   FIREBASE_API_KEY - the Firebase web key is public by design; it sits in public/index.html
+  #   AI_MODEL / AI_BASE_URL - the same text is the default inside netlify/functions/ai.js
+  #   ALLOWED_EMAILS - harmless allow-list
+  # AI_API_KEY (your Groq key) is deliberately NOT listed, so it stays protected by the scan.
+  SECRETS_SCAN_OMIT_KEYS = "FIREBASE_API_KEY,AI_MODEL,AI_BASE_URL,ALLOWED_EMAILS"
+
 [functions]
   node_bundler = "esbuild"
-  
-[build.environment]
-  SECRETS_SCAN_ENABLED = "false"
-
