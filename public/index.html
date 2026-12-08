@@ -1478,7 +1478,10 @@
     }
 
     // ---------- cloud sync (Firebase Auth + Firestore) ----------
-    const FIREBASE_CONFIG = { apiKey: "AIzaSyBCVkCkrnk9CocAE6-Yc-ycx5vzn0_pwZM", authDomain: "jtrillight.firebaseapp.com", projectId: "jtrillightB.b.", appId: ":367864227239:web:01a418b07f31c84cf6c282" }; // paste your Firebase web config here (see README)
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyBfT3Fb-3BnWFSb3DMYEriZNywJ-gjStYs", authDomain: "jtrillight-baf56.firebaseapp.com", projectId: "jtrillight-baf56", storageBucket: "jtrillight-baf56.firebasestorage.app", messagingSenderId: "658116754279", appId: "1:658116754279:web:c2b41156cd7af0d06b4dc2",
+      measurementId: "G-5F6HRKLNMQ"
+    }; // paste your Firebase web config here (see README)
     let FB = null;
     const loadJS = u => new Promise((ok, no) => { const x = document.createElement("script"); x.src = u; x.onload = ok; x.onerror = no; document.head.appendChild(x) });
     const hasData = () => Object.keys(S.mem).length || Object.keys(S.learned).length || Object.keys(S.sent).length || Object.keys(S.act || {}).length || Object.values(S.entries).some(e => e.text || e.title);
