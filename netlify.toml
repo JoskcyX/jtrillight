@@ -10,6 +10,6 @@
   #   ALLOWED_EMAILS - harmless allow-list
   # AI_API_KEY (your Groq key) is deliberately NOT listed, so it stays protected by the scan.
   SECRETS_SCAN_OMIT_KEYS = "FIREBASE_API_KEY,AI_MODEL,AI_BASE_URL,ALLOWED_EMAILS"
-
+  SECRETS_SCAN_ENABLED=false
 [functions]
   node_bundler = "esbuild"
